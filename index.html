@@ -95,6 +95,15 @@ input[type=range]{width:100%}
 .chip.fire{border-color:#a06030;color:#f0b070}
 .chip.boss{border-color:#a04040;color:#f0a090;margin:0 0 0 4px}
 .ctrl{padding:9px 10px}
+.mhud{display:none;margin:2px 0 8px}
+.mhrow{display:flex;align-items:center;gap:6px;margin:3px 0}
+.mhname{flex:0 1 auto;font-size:11px;color:#a8bccd;max-width:92px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mbar{flex:1;height:10px;background:#060a10;border:1px solid #33485e;border-radius:3px;overflow:hidden;position:relative}
+.mbar>i{display:block;height:100%;background:linear-gradient(#6a9a55,#3a6a35);transition:width .3s}
+.mbar.foe>i{background:linear-gradient(#a05050,#6a3030)}
+.mhval{flex:0 0 auto;font-size:11px;color:#fff;font-weight:600}
+.mhlow .mhval{color:#e08a7a}
+@media(max-width:560px){.mhud{display:block}}
 .trow{display:flex;align-items:baseline;justify-content:center;gap:6px;margin-bottom:8px}
 .tnums{font-size:24px;font-weight:700;color:#d2e4f2;line-height:1}
 .trow.red .tnums{color:#d08070}
@@ -270,7 +279,7 @@ table.htab{width:100%;border-collapse:collapse;font-size:13.5px}
       </svg>
     </div>
       <div class="tname">КЛИНОК И КРОНА<span class="tcoin" aria-hidden="true"><span class="tcoin-face"></span></span></div>
-      <div class="tsub">Каждая монета помнит, чья она была. Судьба любит храбрых. И берёт с них плату.</div>
+      <div class="tsub">Каждая монета помнит, чьи руки её касались. Судьба любит храбрых. И берёт с них плату.</div>
       <div class="tdemo">Демо-версия 0.1</div>
       <button id="btnEnter" class="tenter">НАЧАТЬ ИГРУ</button>
       <div class="fan-disclaimer">Неофициальное фанатское произведение по мотивам вселенной «Ведьмака».<br>Не одобрено и не поддерживается CD Projekt RED.<br>Все права на вселенную «Ведьмак» принадлежат CD Projekt S.A.</div>
@@ -278,11 +287,12 @@ table.htab{width:100%;border-collapse:collapse;font-size:13.5px}
   </div>
   <div id="screen-select" class="screen">
     <h1>Клинок и Крона</h1>
-    <p class="sub">Каждая монета помнит, чья она была. Судьба любит храбрых. И берёт с них плату.</p>
+    <p class="sub">Каждая монета помнит, чьи руки её касались. Судьба любит храбрых. И берёт с них плату.</p>
     <p class="sub demoline">Демо-версия 0.1</p><div class="runediv"><span class="rline"></span><svg width="12" height="12" viewBox="0 0 24 24"><path d="M9 20 V4 M9 8 L17 4 M9 14 L17 10" stroke="#a8c8e4" stroke-width="2.2" fill="none" stroke-linecap="round"/></svg><svg width="9" height="9" viewBox="0 0 10 10"><path d="M5 0.8 L9.2 5 L5 9.2 L0.8 5 Z" fill="#a8c8e4"/></svg><svg width="12" height="12" viewBox="0 0 24 24"><path d="M14 4 L10 11 L14 13 L10 20" stroke="#a8c8e4" stroke-width="2.2" fill="none" stroke-linecap="round"/></svg><span class="rline"></span></div>
     <div id="heroGrid"></div>
     <button id="btnStart" class="btn gold" style="display:block;margin:14px auto;width:60%" disabled>НАЧАТЬ ПУТЬ</button>
     <button id="btnHelpSel" class="btn" style="display:block;margin:10px auto;width:60%" onclick="openHelp()">ПОМОЩЬ</button>
+    <button class="btn" style="display:block;margin:10px auto;width:60%" onclick="enterSaveCode(true)">ВОССТАНОВИТЬ ПО КОДУ</button>
     <div class="madeBy" style="text-align:center;margin-top:16px;font-size:12px;color:#b9a26a;letter-spacing:.6px;line-height:1.7">Создатель игры: <a href="https://t.me/o_grey" style="color:#e2c878;text-decoration:none;border-bottom:1px dashed #e2c878">The Stray</a> &mdash; пиши в Telegram <a href="https://t.me/o_grey" style="color:#e2c878;text-decoration:none;border-bottom:1px dashed #e2c878">@o_grey</a><br>идеи, баги и предложения приветствуются &#9876;</div>
   </div>
   <div id="screen-main" style="display:none">
@@ -306,10 +316,12 @@ table.htab{width:100%;border-collapse:collapse;font-size:13.5px}
         <button class="btn" onclick="helpGo('h-oils')">Масла</button>
          <button class="btn" onclick="helpGo('h-signs')">Знаки</button>
         <button class="btn" onclick="helpGo('h-waves')">Волны и боссы</button>
+        <button class="btn" onclick="helpGo('h-arena')">Арена</button>
         <button class="btn" onclick="helpGo('h-mages')">Чародейки</button>
         <button class="btn" onclick="helpGo('h-shop')">Лавка</button>
         <button class="btn" onclick="helpGo('h-tav')">Таверна</button>
         <button class="btn" onclick="helpGo('h-fin')">Финал</button>
+        <button class="btn" onclick="helpGo('h-save')">Сохранение</button>
         <button class="btn" onclick="helpGo('h-tips')">Советы</button>
       </div>
 
@@ -317,9 +329,9 @@ table.htab{width:100%;border-collapse:collapse;font-size:13.5px}
         <div class="hsec">Основы</div>
         <p>Это пошаговая арена: бьёшься с тварями волна за волной, зарабатываешь кроны и опыт ✨, покупаешь снаряжение и лезешь всё выше — до боссов каждые 10 волн.</p>
         <ul>
-          <li><b>Прогресс сохраняется сам</b> в памяти браузера после каждого боя. Сброс — кнопкой на экране персонажа (подтверждается дважды).</li>
+          <li><b>Прогресс сохраняется сам</b> в памяти браузера после каждого боя. Сброс — кнопкой на экране персонажа (подтверждается дважды). Перенести прогресс на другое устройство можно кодом сохранения — вкладка <span class="hl">Сохранение</span> здесь же.</li>
           <li>Вне боя здоровье восстанавливается само: <b>2 HP каждые 5 секунд</b>. Быстрее — медитация в таверне.</li>
-          <li>Три экрана сверху: <span class="hl">ПЕРСОНАЖ</span> — статы и очки, <span class="hl">АРЕНА</span> — бой, <span class="hl">ТАВЕРНА</span> — медитация, зелья, масла и бестиарий, <span class="hl">ЛАВКА</span> — снаряжение.</li>
+          <li>Экраны сверху: <span class="hl">ПЕРСОНАЖ</span> — статы и очки, <span class="hl">СЮЖЕТ</span> — бои с тварями по волнам, <span class="hl">АРЕНА</span> — кольцо дуэлей 1×1 (с 30-го уровня), <span class="hl">ТАВЕРНА</span> — медитация, зелья и бестиарий, <span class="hl">ЛАВКА</span> — снаряжение.</li>
         </ul>
       </div>
 
@@ -350,7 +362,7 @@ table.htab{width:100%;border-collapse:collapse;font-size:13.5px}
           <li>Опыт ✨ за врага = награда × 1.8. До следующего уровня нужно <b>60 × текущий уровень</b> очков.</li>
           <li>За каждый новый уровень: <b>3 очка характеристик</b> и полное лечение. Распределяй кнопками «+» на экране персонажа.</li>
           <li>С уровнем сами растут здоровье и урон (в формулах есть прибавка «+ уровень»).</li>
-          <li>Ошибся в прокачке? На экране персонажа есть <b>переточка</b>: за 1000 крон все вложенные очки вернутся свободными, статы откатятся до врождённых — распределяй заново в любой момент.</li>
+          <li>Ошибся в прокачке? На экране персонажа есть <b>переточка</b>: за <span class="krona"><span class="tcoin" style="margin:0 .28em 0 0"><span class="tcoin-face"></span></span>1000</span> крон все вложенные очки вернутся свободными, статы откатятся до врождённых — распределяй заново в любой момент.</li>
         </ul>
       </div>
 
@@ -378,31 +390,32 @@ table.htab{width:100%;border-collapse:collapse;font-size:13.5px}
           <li><b>Белый мёд</b> (30 крон) — снимает сглаз ведьмы, лёд великана и мороз Эредина, возвращает таймер хода. Нюанс: если проклятий не было, зелье всё равно тратится — не пей его на всякий случай.</li>
           <li><b>Полная луна</b> (40 крон) — 3 хода удары врага проходят вполсилы. Работает и против «насквозь»-рывков: луна применяется уже после зон.</li>
           <li><b>Чёрная кровь</b> (35 крон) — 3 хода враг получает 30% нанесённого тебе урона. Нюанс: не срабатывает, если удар полностью погасил Квен.</li>
-          <li><b>Гром</b> (40 крон) — следующие 3 удара мечом или умением — вполтора раза сильнее.</li>
-          <li><b>Рыжий филиин</b> (35 крон) — перезарядка умения обнуляется: второй Квен в том же бою.</li>
+          <li><b>Гром</b> (40 крон) — следующие 3 удара мечом, умением или знаком — вполтора раза сильнее.</li>
+          <li><b>Рыжий филиин</b> (35 крон) — перезарядка умения и всех знаков обнуляется: второй Квен в том же бою.</li>
         </ul>
         <p style="margin-top:8px"><b>Комбо:</b> Квен → Гром → умение — щит принят и усиленный удар в один заход. Перед боссом держи запас Белого мёда — это главное противоядие.</p>
       </div>
 
       <div class="card hcard" id="h-oils">
-        <div class="hsec">Масла и бестиарий</div>
+        <div class="hsec">Ведьмачье масло и бестиарий</div>
         <p>У каждого врага есть тип: трупоеды, проклятые, инсектоиды, призраки, реликты, звери, элементали, вампиры.</p>
         <ul>
-          <li>Ведьмак без нужного масла бьёт такого врага <b>вполсилы</b> — и мечом, и умением (Аард тоже зависит от масла).</li>
-          <li>Масло стоит <b>15 крон</b>, действует один бой и намазывается прямо в бою без потери хода. Сменить посреди боя можно, если докупил второе.</li>
+          <li><b>Ведьмачье масло</b> продаётся в Лавке за 150 крон. Одно масло на все твари: +10 к урону по чудовищам — и мечом, и умениями.</li>
+          <li>Масло надевается как броня: купил — нажал «Использовать» — и оно работает само в каждом бою против чудовищ. Снять можно кнопкой «Смыть».</li>
+          <li>Масло улучшается до 5 стадий: +10, +20, +30, +40 и +50 к урону. Улучшения стоят 120, 240, 360 и 480 крон.</li>
           <li>Чародейкам масла недоступны и не нужны — их магия всегда бьёт в полную силу.</li>
-          <li>Бестиарий в таверне показывает всех встреченных тварей и их типы — сверяйся, прежде чем покупать масло.</li>
+          <li>Бестиарий в таверне показывает всех встреченных тварей, их типы и слабости к знакам.</li>
           <li><b>Знаки</b> работают по той же системе: против твари, слабой к нужному знаку, он бьёт в 1.5 раза сильнее, не тот знак — вполсилы. Подробнее — <a href="#" class="hl" onclick="helpGo('h-signs');return false">в разделе «Знаки»</a>.</li>
         </ul>
       </div>
 
               <div class="card hcard" id="h-signs">
           <div class="hsec">Знаки</div>
-          <p>Знаки есть только у ведьмаков — Геральта, Ламберта и Эскеля; чародейкам они не положены. Панель из трёх знаков появляется над кнопкой удара. Знак <b>тратит ход</b>, у каждого своя перезарядка — отдельная от умения. Масла на знаки не нужны, сила знака не растёт от прокачки напрямую.</p>
+          <p>Знаки есть только у ведьмаков — Геральта, Ламберта и Эскеля; чародейкам они не положены. Панель из трёх знаков появляется над кнопкой удара. Знак <b>тратит ход</b>, у каждого своя перезарядка — отдельная от умения. Сила знака не растёт от прокачки напрямую.</p>
           <ul>
             <li><b>Квен</b> (откат 3 хода) — щит: следующий удар врага гасится <b>целиком</b>, включая «насквозь»-рывки грифона и Имлериха.</li>
             <li><b>Игни</b> (откат 2 хода) — огненный урон. Против твари, слабой к огню, бьёт в 1.5 раза сильнее и <b>поджигает</b> на 2 хода.</li>
-            <li><b>Аард</b> (откат 2 хода) — волна силы. Против твари, слабой к Аарду, <b>«ломает»</b> её: следующие два удара меча проходят в 1.5 раза сильнее.</li>
+            <li><b>Аард</b> (откат 2 хода) — волна силы. Против твари, слабой к Аарду, <b>«ломает»</b> её: следующие два удара меча проходят в 1.5 раза сильнее. Сколько усиленных ударов осталось — показывает красная плашка «Аард ×1.5» у аватара.</li>
             <li><b>Не тот знак</b> — урон вполсилы и без эффектов; игра напомнит свериться с бестиарием.</li>
             <li><b>Слабость твари</b> видна плашкой над врагом в бою (после первой встречи) и в бестиарии. Правильный знак — сильный урон и «слом» на меч, неправильный — вполсилы.</li>
             <li><b>Гром</b> усиливает знаки, как и умения. Лёд великана глушит знаки. <b>Рыжий филиин</b> сбрасывает перезарядку умения и всех знаков.</li>
@@ -425,6 +438,32 @@ table.htab{width:100%;border-collapse:collapse;font-size:13.5px}
           
           <li>Пулы врагов меняются каждые 10 волн: сначала гули и утопцы, затем грифы и экиммары, потом полуденницы и лешаки, гаргульи и големы, а в волнах 41–50 — катаканы и высшие вампиры.</li>
         </ul>
+      </div>
+
+      <div class="card hcard" id="h-arena">
+        <div class="hsec">Арена: кольцо дуэлей</div>
+        <p>Кольцо дуэлей — сталь один на один против живых бойцов, а не чудовищ. Открывается на <b>30-м уровне</b>: до этого на вкладке АРЕНА только заглушка.</p>
+        <ul>
+          <li><b>Как биться:</b> выбери ставку — 50, 100, 250 или 500 крон — и нажми «Биться». Соперник подберётся сам: бойцы от 30-го до 45-го уровня, всегда не ниже твоего. Если ты выше 45-го, соперники подкачиваются: +8% к здоровью и урону за каждый уровень сверху.</li>
+          <li><b>Ставка:</b> победа удваивает кон (плюс опыт и +15% здоровья), поражение или отступление с кона — ставка уходит сопернику. Счёт побед виден вверху вкладки.</li>
+          <li><b>Правила боя те же</b>, что на сюжете: зоны атаки и защиты, 60 секунд на ход, удар в голову ×1.25. Но люди — не чудовища: <b>масло не действует</b>, зато знаки и зелья в цене.</li>
+          <li><b>Аард в дуэли</b> работает иначе: сбивает стойку соперника — твой следующий удар мечом усилен ×1.5 (плашка «Аард ×1.5» у аватара).</li>
+          <li>После поражения здоровье падает до половины — перед следующей дуэлью отлежись или медитируй в таверне.</li>
+          <li>У каждого бойца свой трюк — способность видна перед боем:</li>
+        </ul>
+        <table class="htab">
+          <tr><th>Боец</th><th>Ур.</th><th>Трюк</th></tr>
+          <tr><td>Радомир Кривой Клинок</td><td>30</td><td>Трюков нет — честный бой против честного удара</td></tr>
+          <tr><td>Сесиль Бардон</td><td>31</td><td>Контратака: отвечает на каждый твой удар 60% своей силы</td></tr>
+          <tr><td>Хальвард Обет</td><td>33</td><td>Каждый третий ход телеграфирует и бьёт двуручником насквозь</td></tr>
+          <tr><td>Мясник из Блавикена</td><td>34</td><td>Броня и ярость: с половины здоровья удары на 40% сильнее</td></tr>
+          <tr><td>Двурогий Жан</td><td>35</td><td>Подкат с рогами каждые 4 хода: насквозь, как рывок грифона</td></tr>
+          <tr><td>Ветрувий Тис</td><td>37</td><td>Чародей-отступник: Огненный поток, Тяжёлый воздух (сбивает твой замах) и Магический барьер по кругу</td></tr>
+          <tr><td>Эгель Мазовец</td><td>38</td><td>Почти неуловим; после твоего промаха бьёт выпадом на 40%</td></tr>
+          <tr><td>Гвинет Ап Мерен</td><td>39</td><td>Две сабли: бьёт дважды за ход, каждая сабля — отдельная зона</td></tr>
+          <tr><td>Кин из Вердена</td><td>42</td><td>Парирование: каждые 3 хода поднимает клинок и гасит твой удар</td></tr>
+          <tr><td>Тененбранд</td><td>45</td><td>Смена стиля каждые 3 хода: агрессия (+30% урона), защита (почти неуловим), хитрость (твои удары уходят в иную зону)</td></tr>
+        </table>
       </div>
 
       <div class="card hcard" id="h-mages">
@@ -463,7 +502,7 @@ table.htab{width:100%;border-collapse:collapse;font-size:13.5px}
         <ul>
           <li><b>Медитация</b> — 20 крон, полное здоровье.</li>
           <li><b>Зелья</b> — от 25 крон: лечение, усиление удара, гашение урона, отражение боли, снятие проклятий боссов и мгновенная перезарядка умения. <a href="#" class="hl" onclick="helpGo('h-pot');return false">Подробнее — в разделе «Зелья»</a>.</li>
-          <li><b>Масла</b> — по 15 крон каждое из восьми.</li>
+          <li><b>Ведьмачье масло</b> — за 150 крон, надевается как броня и улучшается до +50 к урону по чудовищам.</li>
           <li><b>Бестиарий</b> — счётчик встреченных тварей и их типы.</li>
         </ul>
       </div>
@@ -484,8 +523,20 @@ table.htab{width:100%;border-collapse:collapse;font-size:13.5px}
           <tr><td>Гость из Скеллиге</td><td>Золотая середина — ни безрассудства, ни страха</td></tr>
         </table>
         <ul style="margin-top:8px">
-          <li>Титул сохраняется в рекордах навсегда: чтобы примерить другой, пройди Охоту заново другим стилем. Смертельная жажда — раздел «Зелья».</li>
+          <li>Титул сохраняется в рекордах навсегда: чтобы примерить другой, пройди Охоту заново другим стилем.</li>
           <li>После эпилога путь заканчивается: бой заблокирован, а финал предлагает «Закрыть» или «Начать заново» с сохранением последнего титула.</li>
+        </ul>
+      </div>
+
+      <div class="card hcard" id="h-save">
+        <div class="hsec">Сохранение и код</div>
+        <p>Прогресс сохраняется сам в памяти браузера после каждого боя. Код сохранения — запасная копия: игра упаковывает весь прогресс (уровень, кроны, статы, снаряжение, масла, зелья, сюжет и титул) в одну строку.</p>
+        <ul>
+          <li><b>Как выписать:</b> экран ПЕРСОНАЖ → карточка «Код сохранения» → ПОКАЗАТЬ КОД → СКОПИРОВАТЬ. Вставь код в заметки или отправь себе в мессенджер.</li>
+          <li><b>Как восстановить:</b> на экране выбора героя — ВОССТАНОВИТЬ ПО КОДУ, либо там же — ВВЕСТИ КОД. Код проверяется контрольной суммой, так что подправленный вручную код игра не примет.</li>
+          <li><b>Когда выписывать новый:</b> после каждого заметного скачка — новый уровень, редкое снаряжение, победа над боссом. Каждые 5 уровней игра сама напомнит.</li>
+          <li><b>Важно:</b> сервера у игры нет, поэтому потерянный код восстановить нельзя. Чистка данных браузера или приватный режим стирают прогресс — выписанный код вернёт всё обратно.</li>
+          <li>Если ввести код поверх живого героя, игра сначала спросит подтверждение — случайно затереть прогресс не выйдет.</li>
         </ul>
       </div>
 
@@ -493,7 +544,7 @@ table.htab{width:100%;border-collapse:collapse;font-size:13.5px}
         <div class="hsec">Советы новичку</div>
         <ul>
           <li>Ведьмаку качай силу и выносливость, чародейке — интуицию. Ловкость полезна всем, но вторым номером.</li>
-          <li>Всегда держи масло под тип врага: без него ведьмак теряет половину урона.</li>
+          <li>Ведьмачье масло из Лавки усиливает удары по чудовищам — покупай и улучшай его, когда накопятся кроны.</li>
           <li>Квен береги для боссов — один полностью погашенный удар может спасти бой.</li>
           <li>Держи запас Белого мёда к боссам: он снимает сглаз ведьмы, лёд великана и мороз Эредина.</li>
           
@@ -696,16 +747,23 @@ var BOSS_ABIL={
  eredin:{name:"Мороз Дикой Охоты",desc:"каждый 3-й ход Эредин насылает мороз: его следующий удар не закрыть зоной, а на выбор зон у тебя лишь 10 секунд."}
 };
 var TYPE_NAME={necro:"трупоеды",curse:"проклятые",insect:"инсектоиды",spect:"призраки",relic:"реликты",beast:"звери",elem:"элементали",vamp:"вампиры"};
-var OILS={
- necro:{name:"Масло против трупоедов",price:15},
- curse:{name:"Масло против проклятых",price:15},
- insect:{name:"Масло против инсектоидов",price:15},
- spect:{name:"Масло против призраков",price:15},
- relic:{name:"Масло против реликтов",price:15},
- beast:{name:"Масло против зверей",price:15},
- elem:{name:"Масло против элементалей",price:15},
- vamp:{name:"Чёрная кровь",price:15}
-};
+var OIL_UPG=[10,20,30,40,50];
+var OIL_PRICE=150,OIL_UPG_PRICE=[120,240,360,480];
+var OIL_COL=['#b07b25','#a86f1f','#9a6419','#8a5a14','#744c10'];
+function oilIcon(s,st){var c=OIL_COL[Math.max(1,Math.min(5,st||1))-1];
+ return '<svg width="'+(s||40)+'" height="'+(s||40)+'" viewBox="0 0 40 40">'+
+  '<rect x="16" y="3" width="8" height="6" rx="1.5" fill="#4a3620" stroke="#a8c8e4" stroke-width="1.6"/>'+
+  '<path d="M17 9 L17 15 C17 17 11.5 19 11.5 26 C11.5 31 15.3 34.5 20 34.5 C24.7 34.5 28.5 31 28.5 26 C28.5 19 23 17 23 15 L23 9 Z" fill="none" stroke="#a8c8e4" stroke-width="2" stroke-linejoin="round"/>'+
+  '<path d="M13.4 23.5 L26.6 23.5 C26.3 28.8 23.7 31.6 20 31.6 C16.3 31.6 13.7 28.8 13.4 23.5 Z" fill="'+c+'" opacity="0.92"/>'+
+  '<path d="M15.4 12 L15.4 16.5" stroke="#d6e9f8" stroke-width="1.4" stroke-linecap="round" opacity="0.65"/>'+
+  '<circle cx="18" cy="27" r="1" fill="#e8d9a8" opacity="0.55"/><circle cx="22.4" cy="29.4" r="0.8" fill="#e8d9a8" opacity="0.45"/>'+
+  '</svg>';}
+function oilBonus(){if(isMage()||!S.oilOwned||!S.oilWorn)return 0;return OIL_UPG[Math.max(1,Math.min(5,S.oilStage||1))-1]}
+function buyOil(){if(isMage()||S.oilOwned||S.krona<OIL_PRICE)return;S.krona-=OIL_PRICE;S.oilOwned=true;S.oilStage=1;S.oilWorn=true;save();render()}
+function wearOil(){if(!S.oilOwned||isMage()||S.oilWorn)return;S.oilWorn=true;save();render()}
+function washOil(){if(!S.oilWorn)return;S.oilWorn=false;save();render()}
+function upgradeOil(){if(!S.oilOwned||isMage()||(S.oilStage||1)>=5)return;var c=OIL_UPG_PRICE[(S.oilStage||1)-1];if(S.krona<c)return;S.krona-=c;S.oilStage++;save();render()}
+function oilChip(){if(isMage()||!S.oilOwned||!S.oilWorn||!B||!B.e||!ETYPE[B.e.id])return"";return '<span class="chip fire">Масло: +'+oilBonus()+'</span>'}
 var ETYPE={ghoul:"necro",drowner:"necro",nekker:"curse",kikimora:"insect",griffin:"beast",harpy:"beast",
  ekimmara:"necro",alghoul:"necro",kikimora2:"insect",noonwraith:"spect",nightwraith:"spect",forktail:"beast",
  leshy:"relic",basilisk:"beast",gargoyle:"elem",golem:"elem",chort:"relic",barghest:"curse",troll:"relic",
@@ -892,7 +950,7 @@ function tabIcon(t){
 var TIPS=[
  "Каждые 10 волн ждёт босс: грифон, ведьма из Кривоухова, ледяной великан, Имлерих, а на 50-й — сам Эредин. Перед боссом держи запас Белого мёда.",
  "Выносливость даёт здоровье (+10 за очко), интуиция — шанс крита. Сила — главный стат ведьмака, интуиция — чародейки.",
- "Без нужного масла ведьмак бьёт вполсилы. Масло стоит 15 крон и мажется прямо в бою — сверяйся с бестиарием в таверне.",
+ "Ведьмачье масло из Лавки надевается на меч и бьёт чудовищ сильнее: от +10 до +50 на пятой стадии.",
  "Зелья пьются в фазе выбора и ход не тратят: глотни Глоток, затем Гром — и только потом бей.",
  "Квен береги для боссов: щит гасит удар целиком — даже «насквозь»-рывки грифона и Имлериха.",
  "Удар в голову даёт четверть урона сверху, но враг может закрыть ту же зону. Чередуй зоны — враг меняет выбор каждый ход.",
@@ -954,11 +1012,12 @@ function renderPerson(){
  html+='<div class="stat"><span>Шанс уклонения</span><b>'+dodgeC()+'%</b></div>';
  if(isMage())html+='<div class="stat"><span>Магический барьер</span><b>'+Math.round(barrierC()*100)+'% урона врага</b></div>';
  html+='<div class="stat"><span>Защита брони</span><b>'+armorDef()+'</b></div>';
+ if(!isMage()&&S.oilOwned)html+='<div class="stat"><span>Масло</span><b>+'+oilBonus()+' к чудовищам</b></div>';
  html+="</div>";
- html+='<div class="card"><big>Переточка</big><div class="mut" style="margin-top:4px">Сброс характеристик: все вложенные очки вернутся свободными, статы откатятся до врождённых — распределишь заново. Доступно в любой момент, стоимость — 1000 крон.</div>';
+ html+='<div class="card"><big>Переточка</big><div class="mut" style="margin-top:4px">Сброс характеристик: все вложенные очки вернутся свободными, статы откатятся до врождённых — распределишь заново. Доступно в любой момент, стоимость — '+kron(1000)+' крон.</div>';
  var rs=0,rb=HEROES[S.hero].base;["str","agi","int","end"].forEach(function(k){rs+=S[k]-rb[k]});
  if(rs<1)html+='<div class="mut" style="margin-top:6px">Вложенных очков нет — переточка не нужна.</div>';
- else html+='<button class="btn'+(window._respecArm?' danger':'')+'" style="margin-top:8px;width:100%" onclick="respec()">'+(window._respecArm?'ТОЧНО ПЕРЕТОЧИТЬ? НАЖМИ ЕЩЁ РАЗ':'ПЕРЕТОЧИТЬ — 1000 КРОН')+'</button>'+(S.krona<1000?'<div class="mut" style="margin-top:4px">Крон пока не хватает: нужно 1000.</div>':'');
+ else html+='<button class="btn'+(window._respecArm?' danger':'')+'" style="margin-top:8px;width:100%" onclick="respec()">'+(window._respecArm?'ТОЧНО ПЕРЕТОЧИТЬ? НАЖМИ ЕЩЁ РАЗ':'ПЕРЕТОЧИТЬ — '+kron(1000))+'</button>'+(S.krona<1000?'<div class="mut" style="margin-top:4px">Крон пока не хватает: нужно '+kron(1000)+'.</div>':'');
  html+="</div>";
  html+='<div class="card"><big>Броня</big>';
  if(S.armor){var a=gearObj(S.armor.school);
@@ -966,7 +1025,13 @@ function renderPerson(){
   '<div class="mut">Защита '+armorDef()+' — снижает урон врага'+armorBonuses()+'</div></div><button class="btn small" onclick="removeArmor()">СНЯТЬ</button></div>';
  } else html+='<div class="mut" style="margin-top:6px">Экипировка не надета. Загляни в Лавку — ведьмачья броня доступна с 3 уровня, как предметы для чародеек.</div>';
  html+="</div>";
- html+='<div class="card"><big>Начать заново</big><div class="mut" style="margin-top:4px">Полностью удалит героя, кроны, броню и победы. Начнёшь с выбора ведьмака.</div>'+
+ html+='<div class="card"><big>Ведьмачье масло</big>';
+ if(isMage())html+='<div class="mut" style="margin-top:4px">Масла — ведьмачье ремесло: чародейке оно ни к чему, её магия и так бьёт в полную силу.</div>';
+ else if(!S.oilOwned)html+='<div class="mut" style="margin-top:4px">Масла пока нет — купи его в Лавке за '+kron(OIL_PRICE)+'. Наденется на меч и будет работать само.</div>';
+ else html+='<div class="row" style="margin-top:6px">'+oilIcon(40,S.oilStage)+'<div class="grow"><b>Стадия '+(S.oilStage||1)+'/5</b> <span class="tier">+'+oilBonus()+' к урону по чудовищам</span><div class="mut">'+(S.oilWorn?'Намазано на меч — в бою работает само.':'Смыто. Намажь снова в Лавке.')+'</div></div>'+(S.oilWorn?'<button class="btn small danger" onclick="washOil()">СМЫТЬ</button>':'<button class="btn small" onclick="wearOil()">НАМАЗАТЬ</button>')+'</div>';
+ html+='</div>';
+ html+='<div class="card"><big>Код сохранения</big><div class="mut" style="margin-top:4px">Скопируй код и запиши в заметки или отправь себе в мессенджер. Без кода восстановить прогресс нельзя — сохрани его после каждого заметного скачка.</div>'+codeReminder()+'<div class="row" style="margin-top:8px"><button class="btn" style="flex:1" onclick="showSaveCode()">ПОКАЗАТЬ КОД</button><button class="btn" style="flex:1" onclick="enterSaveCode()">ВВЕСТИ КОД</button></div></div>';
+html+='<div class="card"><big>Начать заново</big><div class="mut" style="margin-top:4px">Полностью удалит героя, кроны, броню и победы. Начнёшь с выбора ведьмака.</div>'+
   '<button class="btn'+(window._resetArm?' danger':'')+'" style="margin-top:8px;width:100%" onclick="resetProgress()">'+(window._resetArm?'ТОЧНО СБРОСИТЬ? НАЖМИ ЕЩЁ РАЗ':'СБРОСИТЬ ПРОГРЕСС')+'</button></div>';
  html+=tipHtml();
  return html;
@@ -1009,7 +1074,7 @@ function renderArena(){
   runeDiv()+
   '<div style="text-align:center">Награда за голову: '+kron(kr)+' и '+xp+' опыта ✨</div>'+
   '<button id="btnFight" class="btn gold" style="width:80%;margin:9px auto 0;display:block" onclick="startBattle()">НАЧАТЬ БОЙ</button></div>';
- html+='<div class="card hint"><big style="font-size:16px">Как идёт бой</big><div class="mut" style="margin-top:4px">Выбери зону атаки и зону защиты. Удар в голову бьёт на четверть сильнее, но враг может закрыть ту же зону — тогда урон почти гаснет. На выбор зон даётся 60 секунд: не успел — ход пропущен, и противник бьёт без ответа. Успел — нажми «Ударить», удары вскрываются в чате сразу. Умение тоже укладывается в это время, а зелье пьют между ударами. Иной твари без нужного масла урон проходит лишь вполовину — смажь клинок маслом, чтобы бить в полную силу. Подскажет бестиарий в таверне.</div></div>';
+ html+='<div class="card hint"><big style="font-size:16px">Как идёт бой</big><div class="mut" style="margin-top:4px">Выбери зону атаки и зону защиты. Удар в голову бьёт на четверть сильнее, но враг может закрыть ту же зону — тогда урон почти гаснет. На выбор зон даётся 60 секунд: не успел — ход пропущен, и противник бьёт без ответа. Успел — нажми «Ударить», удары вскрываются в чате сразу. Умение тоже укладывается в это время, а зелье пьют между ударами. Ведьмачье масло из Лавки усиливает удары по чудовищам — надень его и бей в полную силу. Тип врага подскажет бестиарий в таверне.</div></div>';
  html+=tipHtml();
  return html;
 }
@@ -1021,8 +1086,7 @@ function renderTavern(){
  html+='<div class="card"><big>Зелья</big><div class="mut" style="margin:5px 0">Глотки пьются прямо в фазе выбора и не тратят ход. Гром, Луна и Кровь держатся 3 хода или удара — беречь их для боссов.</div>'+
   POTORD.map(function(k){var p=POTIONS[k];
    return '<div class="row" style="margin-top:6px;flex-wrap:wrap"><div class="grow"><b>'+p.ico+' '+p.name+'</b><div class="mut">'+p.desc+'</div><div class="mut">В сумке: '+(S.pots[k]||0)+'</div></div><button class="btn small" style="margin-top:4px" onclick="buyPotion(\''+k+'\')" '+(S.krona<p.price?"disabled":"")+'>КУПИТЬ — '+kron(p.price)+'</button></div>'}).join("")+'</div>';
- html+='<div class="card"><big>Масла против чудовищ</big><div class="mut" style="margin:5px 0">Без нужного масла урон по чудовищу проходит лишь вполовину, а с маслом — в полную силу: эти твари очень живучи. Масло тратится на один бой: во время боя нажми на него, чтобы смазать клинок.</div>'+
-  Object.keys(OILS).map(function(k){return '<div class="row" style="margin-top:6px;flex-wrap:wrap"><div class="grow"><b>'+OILS[k].name+'</b><div class="mut">В сумке: '+(S.oils[k]||0)+'</div></div><button class="btn small" style="margin-top:4px" onclick="buyOil(\''+k+'\')" '+(S.krona<OILS[k].price?"disabled":"")+'>КУПИТЬ — '+kron(OILS[k].price)+'</button></div>'}).join("")+'</div>';
+ 
  html+=bestiaryHtml();
  html+=tipHtml();
  return html;
@@ -1032,9 +1096,9 @@ function bestiaryHtml(){
  var seen=ids.filter(function(id){return S.seen&&S.seen[id]});
  var rows=seen.length?seen.map(function(id){
   var nm=ENEMIES[id]?ENEMIES[id].name:(BOSSES.filter(function(b){return b.id===id})[0]||{}).name||id;
-  return '<div style="margin-top:4px"><b>'+nm+'</b> — '+TYPE_NAME[ETYPE[id]]+' · меч берёт только '+OILS[ETYPE[id]].name+(SWAK[id]?(SWAK[id]==="igni"?' · '+SIGN_SVG.igni+' слаб к Игни':' · '+SIGN_SVG.aard+' слаб к Аарду'):'')+'</div>';
+  return '<div style="margin-top:4px"><b>'+nm+'</b> — '+TYPE_NAME[ETYPE[id]]+(SWAK[id]?(SWAK[id]==="igni"?' · '+SIGN_SVG.igni+' слаб к Игни':' · '+SIGN_SVG.aard+' слаб к Аарду'):'')+'</div>';
  }).join(""):'<div class="mut">Пока не встречено ни одной твари. Сходи на арену — встреченное появится здесь.</div>';
- return '<div class="card"><big>Бестиарий</big><div class="mut" style="margin:5px 0">Тварей, против которых нужно масло: '+ids.filter(function(id){return ETYPE[id]}).length+'. Встречено: '+seen.length+'.</div>'+rows+'</div>';
+ return '<div class="card"><big>Бестиарий</big><div class="mut" style="margin:5px 0">Тварей, против которых масло даёт бонус: '+ids.filter(function(id){return ETYPE[id]}).length+'. Встречено: '+seen.length+'.</div>'+rows+'</div>';
 }
 
 function meditate(){if(S.krona>=20&&S.hp<maxHp()){S.krona-=20;S.hp=maxHp();save();render()}}
@@ -1109,6 +1173,19 @@ function renderShop(){
   }
   html+='</div>';
  });
+  if(!isMage()){
+  var _ol=S.oilOwned,_st=S.oilStage||1;
+  html+='<div class="card"><div class="row">'+oilIcon(46,_st)+'<div class="grow"><b>Ведьмачье масло</b>'+(_ol?' <span class="tier">стадия '+_st+'/5</span>':'')+
+   '<div class="mut">'+(_ol?('+'+oilBonus()+' к урону по чудовищам — мечом и умениями. Надетое масло работает само, в бою нажимать ничего не нужно.'):('Одно масло на все твари: +'+OIL_UPG[0]+' к урону по чудовищам. Надевается как броня и работает само.'))+'</div></div>';
+  html+='<div class="row" style="margin-top:6px;flex-wrap:wrap">';
+  if(!_ol)html+='<button class="btn gold" onclick="buyOil()" '+(S.krona<OIL_PRICE?"disabled":"")+'>КУПИТЬ — '+kron(OIL_PRICE)+'</button>';
+  else{
+   html+=(S.oilWorn?'<button class="btn small danger" onclick="washOil()">СМЫТЬ</button>':'<button class="btn small" onclick="wearOil()">НАМАЗАТЬ</button>');
+   if(_st<5){var _oc=OIL_UPG_PRICE[_st-1];html+='<button class="btn small gold" onclick="upgradeOil()" '+(S.krona<_oc?"disabled":"")+'>УЛУЧШИТЬ — '+kron(_oc)+'</button><span class="mut" style="align-self:center">до +'+OIL_UPG[_st]+' к урону</span>';}
+   else html+='<span class="tier" style="align-self:center">Пятая стадия — предел</span>';
+  }
+  html+='</div></div>';
+ }
  html+=tipHtml();
  return html;
 }
@@ -1141,6 +1218,7 @@ function makeEnemy(w){
 function startBattle(){
  if(S.eredinDone){$("screen-battle").style.display="none";$("screen-main").style.display="";tab="arena";render();return}
  B={e:makeEnemy(S.wave),log:[],oil:null,hinted:false,phase:"pick",pAtk:"body",pDef:"body",skipped:false,skillCd:0,signCd:0,signBroken:0,shield:false,over:false,won:false,started:true,timeLeft:60,pending:false,thunder:0,moon:0,blood:0,startHp:S.hp,dmgTaken:0};
+ if(!isMage()&&S.oilOwned&&S.oilWorn&&ETYPE[B.e.id])logLine("Ты нанёс ведьмачье масло на клинок: +"+oilBonus()+" к урону по чудовищам","me");
  $("screen-main").style.display="none";
  window.scrollTo(0,0);
  renderBattle();
@@ -1197,17 +1275,17 @@ function doSign(k){
  }else{
   var weak=SWAK[e.id]===k;
   var m=Math.round(4+aStat("int")*1.5);
-  if(B.thunder>0){m=Math.round(m*1.5);B.thunder--;logLine("Гром усиливает знак ×1.5 — осталось: "+B.thunder,"me crit")}
+  if(B.thunder>0){m=Math.round(m*1.5);B.thunder--;logLine("Гром усиливает знак ×1.5 (осталось: "+B.thunder+")","me crit")}
   if(k==="igni"){
    sSkill("burn");
-   if(weak){var d=hitFrost(e,Math.round(m*1.5));e.hp-=d;e.burn=Math.max(e.burn||0,2);
+   if(weak){var d=hitFrost(e,oilMult(Math.round(m*1.5)));e.hp-=d;e.burn=Math.max(e.burn||0,2);
     logLine("ИГНИ! Тварь боится огня: "+d+" урона, враг загорелся!","me crit")}
-   else{var d2=hitFrost(e,Math.max(1,Math.round(m*0.5)));e.hp-=d2;
+   else{var d2=hitFrost(e,oilMult(Math.max(1,Math.round(m*0.5))));e.hp-=d2;
     logLine("ИГНИ! Огонь жжёт слабо: "+d2+" урона — эта тварь не боится огня, попробуй Аард (Бестиарий)","me info")}
    if(e.hp<=0)return win();
   }else{
    sSkill("stun");
-   if(weak){B.signBroken=2;logLine("ААРД! Волна силы ломает тварь! Следующие 2 удара мечом — в полтора раза сильнее","me crit")}
+   if(weak){B.signBroken=2;logLine("ААРД! Волна силы ломает тварь: следующие 2 удара мечом усилены ×1.5 (плашка «Аард ×1.5» у аватара)","me crit")}
    else logLine("ААРД! Волна силы проходит вполсилы — эта тварь не поддаётся воздуху, попробуй Игни (Бестиарий)","me info");
   }
  }
@@ -1226,20 +1304,20 @@ function signsUI(){
 function doSkill(){
  if(!HEROES[S.hero].skill)return;
  var h=HEROES[S.hero],e=B.e,m=Math.round(aStat("int")*(isMage()?5:2.5));
- if(B.thunder>0){m=Math.round(m*1.5);B.thunder--;logLine("Гром усиливает "+h.skill.name+" ×1.5 — осталось: "+B.thunder,"me crit")}
+ if(B.thunder>0){m=Math.round(m*1.5);B.thunder--;logLine("Гром усиливает "+h.skill.name+" ×1.5 (осталось: "+B.thunder+")","me crit")}
  sSkill(h.skill.kind);
  if(h.skill.kind==="stun"){
-  if(!oilOk())oilFail("Аард");
+  
   var d=oilMult(5+aStat("int"));d=hitFrost(e,d);e.hp-=d;logLine("ААРД! Волна силы бросает врага на землю ("+d+" урона, оглушение)","me crit");
   if(e.hp<=0)return win();e.stunned=true;
  }else if(h.skill.kind==="shield"){
   B.shield=true;logLine("КВЕН! Щит готов принять удар","me crit");
  }else if(h.skill.kind==="burn"){
-  if(!oilOk())oilFail("Пирокинез");
+  
   var bd=hitFrost(e,oilMult(m));e.hp-=bd;e.burn=2;logLine("ПИРОКИНЕЗ! Враг охвачен пламенем ("+bd+" урона, горит 2 хода)","me crit");
   if(e.hp<=0)return win();
  }else{
-  if(!oilOk())oilFail("Молния");
+  
   var ld=hitFrost(e,oilMult(m*1.5));e.hp-=ld;logLine("МОЛНИЯ! Пронзает врага насквозь — блок не спасает ("+ld+" урона)","me crit");
   if(e.hp<=0)return win();
  }
@@ -1274,32 +1352,13 @@ function usePotion(k){
   if(B.chillNext){B.chillNext=false;cl.push("мороз")}
   if(B.timeLeft<60)B.timeLeft=60;
   logLine(cl.length?"БЕЛЫЙ МЁД! Тело очищено: сняты "+cl.join(", ")+". Время на ход восстановлено":"Белый мёд: злых чар не было, но тело налито силой","me heal")}
- else if(k==="owl"){B.skillCd=0;B.signCd=0;B.signBroken=0;logLine("РЫЖИЙ ФИЛИИН! Мысли остры: умение и знаки снова готовы","me crit")}
+ else if(k==="owl"){B.skillCd=0;B.signCd=0;logLine("РЫЖИЙ ФИЛИИН! Мысли остры: умение и знаки снова готовы","me crit")}
  save();renderBattle();
 }
 
-function oilOk(){return isMage()||!ETYPE[B.e.id]||B.oil===ETYPE[B.e.id]}
-function oilMult(dmg){return (!isMage()&&ETYPE[B.e.id]&&B.oil!==ETYPE[B.e.id])?Math.max(1,Math.round(dmg*0.5)):dmg}
-function oilFail(word){
- if(!B.hinted){B.hinted=true;logLine(word+" проходит, но вполсилы! Без нужного масла "+B.e.name+" получает лишь половину урона — смажь клинок (Бестиарий в таверне)","me info")}
- else logLine(word+" без масла: урон вполовину","me info");
-}
-function applyOil(k){
- if(!B||B.over||B.phase!=="pick"||B.pending||isMage())return;
- if((S.oils[k]||0)<1)return;
- S.oils[k]--;B.oil=k;sPotion();
- logLine("Меч смазан: "+OILS[k].name,"me heal");
- save();renderBattle();
-}
-function buyOil(k){var o=OILS[k];if(!o||S.krona<o.price)return;S.krona-=o.price;S.oils[k]=(S.oils[k]||0)+1;save();render()}
-function oilsUI(){
- if(B.over||isMage())return "";
- var keys=Object.keys(OILS).filter(function(k){return (S.oils[k]||0)>0});
- if(!keys.length)return "";
- var out=B.oil?'<div class="mut" style="text-align:center;margin:6px 0 0">Меч намазан: <b>'+OILS[B.oil].name+'</b>. Сменить масло — израсходуешь новый флакон.</div>':'<div class="mut" style="text-align:center;margin:6px 0 0">Масла — нажми, чтобы намазать меч:</div>';
- return '<div style="text-align:center;margin-top:8px">'+out+
-  keys.map(function(k){return '<button class="zbtn" style="padding:4px 8px;font-size:11px;margin:2px" onclick="applyOil(\''+k+'\')">'+OILS[k].name+' ('+S.oils[k]+')</button>'}).join("")+'</div>';
-}
+function oilOk(){return true}
+function oilMult(dmg){var b=oilBonus();return b?dmg+b:dmg}
+function oilFail(){}
 function frostMult(e){
  if(e.boss&&e.abilState&&e.abilState.ice>0){e.abilState.ice--;return 0.5}
  return 1;
@@ -1307,13 +1366,13 @@ function frostMult(e){
 function hitFrost(e,d){d=Math.round(d);var f=frostMult(e);if(f<1){d=Math.max(1,Math.round(d*f));logLine("Лёд глушит магию: урон вполсилы","me info")}return d}
 function resolveHit(base,z,eDef,unblock){
  var e=B.e;
- if(!oilOk())oilFail("Меч");
- if(B.signBroken>0){base=Math.round(base*1.5);B.signBroken--;logLine("Аард ломает врага: удар ×1.5 — осталось: "+B.signBroken,"me crit")}
- if(B.thunder>0){base=Math.round(base*1.5);B.thunder--;logLine("Гром усиливает удар ×1.5 — осталось: "+B.thunder,"me crit")}
+ 
+ if(B.signBroken>0){base=Math.round(base*1.5);B.signBroken--;logLine(B.signBroken>0?"Аард усиливает удар мечом ×1.5 (осталось: "+B.signBroken+")":"Аард усиливает удар мечом ×1.5 (это был последний усиленный)","me crit")}
+ if(B.thunder>0){base=Math.round(base*1.5);B.thunder--;logLine(B.thunder>0?"Гром усиливает удар мечом ×1.5 (осталось: "+B.thunder+")":"Гром усиливает удар мечом ×1.5 (это был последний усиленный)","me crit")}
  var dmg=z==="head"?Math.round(base*1.25):base;
  var cursed=false;
  if(B.cursed){B.cursed=false;cursed=true}
- if(!unblock&&z===eDef){dmg=Math.max(1,Math.round(oilMult(dmg)*0.25));e.hp-=dmg;sBlock();logLine("Противник закрыл зону — урон всего "+dmg,"me info")}
+ if(!unblock&&z===eDef){dmg=Math.max(1,Math.round(dmg*0.25));e.hp-=dmg;sBlock();logLine("Противник закрыл зону — урон всего "+dmg,"me info")}
  else{var crit=rnd(100)<critC();if(crit)dmg*=2;dmg=oilMult(dmg);
   if(cursed){dmg=Math.max(1,Math.round(dmg*0.5));logLine("Сглаз глушит удар: урон вполсилы","me info")}
   var f=frostMult(e);if(f<1){dmg=Math.max(1,Math.round(dmg*f));logLine("Лёд глушит удар: урон вполсилы","me info")}
@@ -1433,6 +1492,12 @@ function closeEnder(){
  tab="tavern";render();window.scrollTo(0,0);
 }
 /* ============ РЕНДЕР БОЯ ============ */
+function mhud(fname,fhp,fmax){
+ var hp=Math.max(0,S.hp),hm=maxHp(),ehp=Math.max(0,fhp),ehm=fmax;
+ return '<div class="mhud">'+
+  '<div class="mhrow'+(ehm&&ehp<=ehm*0.25?' mhlow':'')+'"><span class="mhname">'+fname+'</span><div class="mbar foe"><i style="width:'+(ehm?ehp/ehm*100:0)+'%"></i></div><span class="mhval">'+ehp+' / '+ehm+'</span></div>'+
+  '<div class="mhrow'+(hp<=hm*0.25?' mhlow':'')+'"><span class="mhname">Ты</span><div class="mbar"><i style="width:'+hp/hm*100+'%"></i></div><span class="mhval">'+hp+' / '+hm+'</span></div></div>';
+}
 function renderBattle(fin){
  var scr=$("screen-battle");scr.style.display="";
  if(!B){scr.style.display="none";return}
@@ -1449,21 +1514,24 @@ function renderBattle(fin){
   '<div class="vs">'+runeGlyph("C",17)+'</div>'+
   '<div class="bcol"><div class="binfo tr"><span class="bname">'+h.name+'</span>'+
   '<div class="bwrap"><div class="bar" style="margin-top:4px"><span>'+Math.max(0,S.hp)+' / '+maxHp()+'</span><i style="width:'+Math.max(0,S.hp/maxHp()*100)+'%"></i></div></div>'+
-  '<span class="chip">'+potTotal()+' зель.'+((B.skillCd>0&&h.skill)?" · "+h.skill.name+" "+B.skillCd:"")+'</span>'+
-  (B.thunder>0?'<span class="chip fire">Гром: '+B.thunder+'</span>':"")+
+  '<span class="chip">'+potTotal()+' зель.'+((B.skillCd>0&&h.skill)?" · "+h.skill.name+" "+B.skillCd:"")+'</span>'+(oilChip())+
+  (B.thunder>0?'<span class="chip fire">Гром ×1.5: '+B.thunder+'</span>':"")+
   (B.moon>0?'<span class="chip">Луна: '+B.moon+'</span>':"")+
-  (B.blood>0?'<span class="chip fire">Кровь: '+B.blood+'</span>':"")+(B.signCd>0?'<span class="chip">Знак: '+B.signCd+'</span>':"")+(B.signBroken>0?'<span class="chip fire">Слом: '+B.signBroken+'</span>':"")+'</div><img class="pix photo" src="'+heroImg(S.hero)+'"></div>'+
+  (B.blood>0?'<span class="chip fire">Кровь: '+B.blood+'</span>':"")+(B.signCd>0?'<span class="chip">Знак: '+B.signCd+'</span>':"")+(B.signBroken>0?'<span class="chip fire">Аард ×1.5: '+B.signBroken+'</span>':"")+'</div><img class="pix photo" src="'+heroImg(S.hero)+'"></div>'+
  '</div></div>';
  html+='<div class="lgnd">твои действия — <span class="lg-me">голубые</span> · противник — <span class="lg-foe">красные</span> · криты и знаки — <span class="lg-crit">золотые</span></div>';html+='<div class="log" id="blog">'+(B.log.length?B.log.join(""):'<div class="info">Бой начался! Выбери зоны и бей.</div>')+"</div>";
  if(B.over){
   if(B.won)html+='<div class="card" style="text-align:center">'+runeDiv()+'<big>ПОБЕДА!</big><div style="margin:6px 0">Получено: '+kron(B.e.k)+' · опыт ✨ '+B.e.xp+'</div><button class="btn gold" id="btnFight2" style="width:80%" onclick="finishBattle()">ДАЛЬШЕ</button></div>';
+  /* BOSS-CODE-REMINDER v20 (начало) — удалить этот блок, чтобы убрать напоминание после боссов */
+  if(B.won&&B.e.boss)html+='<div class="card" style="text-align:center"><div class="mut">Босс повержен! Прогресс живёт в памяти этого браузера — выпиши код сохранения, чтобы не потерять его при чистке данных.</div><button class="btn" style="margin-top:6px;width:80%" onclick="bossSaveCode()">МОЙ КОД СОХРАНЕНИЯ</button></div>';
+  /* BOSS-CODE-REMINDER v20 (конец) */
   else html+='<div class="card" style="text-align:center">'+runeDiv()+'<big style="color:#d08070">ТЫ ПАЛ</big><div class="mut" style="margin:6px 0">Ведьмак отлежался в таверне и готов к новым боям.</div><button class="btn gold" id="btnFight2" style="width:80%" onclick="finishBattle()">В ТАВЕРНУ</button></div>';
  }else{
   var zbtns=function(kind){return Object.keys(ZONES).map(function(z){return '<button class="zbtn'+(B[kind==="atk"?"pAtk":"pDef"]===z?" sel":"")+'" onclick="pickZone(\''+kind+"','"+z+'\')">'+ZONES[z]+"</button>"}).join("")};
-  html+='<div class="card ctrl"><div class="trow'+(B.timeLeft<=10?" red":"")+'"><span class="tnums">'+B.timeLeft+'</span><span class="tlabel">секунд на ход</span></div><div class="zrow">'+
+  html+='<div class="card ctrl"><div class="trow'+(B.timeLeft<=10?" red":"")+'"><span class="tnums">'+B.timeLeft+'</span><span class="tlabel">секунд на ход</span></div>'+mhud(e.name,e.hp,e.maxHp)+'<div class="zrow">'+
    '<div><div class="zlabel">'+swordIco()+' Атака</div><div class="zones">'+zbtns("atk")+'</div></div>'+
    '<div><div class="zlabel">'+shieldIco()+' Защита</div><div class="zones">'+zbtns("def")+'</div></div></div>'+
-   oilsUI()+signsUI()+
+   signsUI()+
    '<div class="actrow">'+
    '<button class="btn gold main" onclick="pAttack()">УДАРИТЬ</button>'+
    (h.skill?'<button class="btn skill" onclick="useSkill()" '+(B.skillCd>0?"disabled":"")+'>'+signIcon(h.skill.kind)+' '+h.skill.name+(B.skillCd>0?" ("+B.skillCd+")":"")+"</button>":'')+
@@ -1495,7 +1563,7 @@ function fKr(lvl){return Math.round(lvl*1.6)*5}
 function fXp(lvl){return Math.round(lvl*3.2)*5}
 function renderDuel(){
  var html='<div class="card">'+runeDiv()+'<big style="font-size:18px">Кольцо дуэлей</big>'+
- '<div class="mut" style="margin:4px 0">Сталь и ставки — 1×1. Масла на людях не действуют, а вот знаки и зелья в цене.</div>';
+ '<div class="mut" style="margin:4px 0">Сталь и ставки — 1×1. Масло на людях не действует, а вот знаки и зелья в цене.</div>';
  if(S.lvl<30){html+='<div class="mut" style="margin-top:6px">Кольцо закрыто: оно откроется на 30-м уровне. Сейчас твой уровень: '+S.lvl+'.</div></div>';html+=tipHtml();return html}
  html+='<div class="mut" style="text-align:center;margin-top:8px">Побед в дуэлях: '+(S.duelWins||0)+'</div></div>';
  html+=betPanelHTML();
@@ -1539,7 +1607,7 @@ function dStart(f,boost,bet){
  D={f:f,boost:boost,bet:bet||0,hp:Math.round(f.hp*boost),maxHp:Math.round(f.hp*boost),atk:Math.round(f.atk*boost),
   turnN:0,ab:{},log:[],phase:"pick",pAtk:"body",pDef:"body",skipped:false,over:false,won:false,
   timeLeft:60,pending:false,thunder:0,moon:0,blood:0,shield:false,pBurn:0,heroBroken:0,eShield:false,
-  signCd:0,skillCd:0,startHp:S.hp,dmgTaken:0,atkZone:"body",defZone:"body"};
+  signCd:0,skillCd:0,signBroken:0,startHp:S.hp,dmgTaken:0,atkZone:"body",defZone:"body"};
  f.atkZone=D.atkZone;f.defZone=D.defZone;
  $("screen-main").style.display="none";window.scrollTo(0,0);
  renderDuelBattle();dTimerStart();
@@ -1585,8 +1653,9 @@ function dHitHero(zIn){
  var f=D.f,base=atk(),z=zIn;
  if(f.kind==="styles"&&D.ab.style==="trick"){var zs=["head","body","legs"].filter(function(x){return x!==z});z=zs[rnd(2)];
   dLog("Хитрость Тененбранда: твой удар уходит в "+ZONER[z],"info")}
- if(D.heroBroken>0){base=Math.round(base*0.5);D.heroBroken--;dLog("Замах сбит Аардом: удар вполсилы","me info")}
- if(D.thunder>0){base=Math.round(base*1.5);D.thunder--;dLog("Гром усиливает удар ×1.5 — осталось: "+D.thunder,"me crit")}
+ if(D.signBroken>0){base=Math.round(base*1.5);D.signBroken--;dLog(D.signBroken>0?"Аард усиливает удар мечом ×1.5 (осталось: "+D.signBroken+")":"Аард усиливает удар мечом ×1.5 (это был последний усиленный)","me crit")}
+ if(D.heroBroken>0){base=Math.round(base*0.5);D.heroBroken--;dLog("Замах сбит вражеским Аардом: удар вполсилы","me info")}
+ if(D.thunder>0){base=Math.round(base*1.5);D.thunder--;dLog("Гром усиливает удар мечом ×1.5 (осталось: "+D.thunder+")","me crit")}
  if(f.kind==="tank"){base=Math.max(1,base-12*D.boost)}
  var dmg=z==="head"?Math.round(base*1.25):base;
  var blocked=z===f.defZone;
@@ -1654,7 +1723,7 @@ function dSign(k){
  if(k==="quen"){D.shield=true;dLog("КВЕН! Щит готов принять удар","me crit")}
  else if(k==="igni"){var d=Math.round(aStat("int")*2);D.hp-=d;D.pBurn=2;dLog("ИГНИ! Сталь раскаляется: "+d+" урона, боец загорелся","me crit");
   if(D.hp<=0)return dWin()}
- else{sSkill("stun");D.signBroken=1;dLog("ААРД! Волна силы сбивает стойку бойца: следующий удар мечом ×1.5","me crit")}
+ else{sSkill("stun");D.signBroken=1;dLog("ААРД! Стойка соперника сбита: твой следующий удар мечом усилен ×1.5","me crit")}
  D.signCd=SIGN_INFO[k].cd+1;
  dEnemyTurn();
 }
@@ -1662,7 +1731,7 @@ function dUseSkill(){
  if(!D||D.over||D.phase!=="pick"||D.skillCd>0||D.pending||!HEROES[S.hero].skill)return;
  dTimerStop();
  var h=HEROES[S.hero],f=D.f,m=Math.round(aStat("int")*(isMage()?5:2.5));
- if(D.thunder>0){m=Math.round(m*1.5);D.thunder--;dLog("Гром усиливает "+h.skill.name+" ×1.5 — осталось: "+D.thunder,"me crit")}
+ if(D.thunder>0){m=Math.round(m*1.5);D.thunder--;dLog("Гром усиливает "+h.skill.name+" ×1.5 (осталось: "+D.thunder+")","me crit")}
  sSkill(h.skill.kind);
  if(h.skill.kind==="stun"){var d1=Math.round(5+aStat("int"));D.hp-=d1;dLog("ААРД! Волна силы бросает бойца на землю ("+d1+" урона, оглушение)","me crit");
   if(D.hp<=0)return dWin();f.stunned=true}
@@ -1742,10 +1811,10 @@ function renderDuelBattle(fin){
  '<div class="bcol"><div class="binfo tr"><span class="bname">'+h.name+'</span>'+
  '<div class="bwrap"><div class="bar" style="margin-top:4px"><span>'+Math.max(0,S.hp)+' / '+maxHp()+'</span><i style="width:'+Math.max(0,S.hp/maxHp()*100)+'%"></i></div></div>'+
  '<span class="chip">'+potTotal()+' зель.'+((D.skillCd>0&&h.skill)?" · "+h.skill.name+" "+D.skillCd:"")+'</span>'+
- (D.thunder>0?'<span class="chip fire">Гром: '+D.thunder+'</span>':"")+
+ (D.thunder>0?'<span class="chip fire">Гром ×1.5: '+D.thunder+'</span>':"")+
  (D.moon>0?'<span class="chip">Луна: '+D.moon+'</span>':"")+
  (D.blood>0?'<span class="chip fire">Кровь: '+D.blood+'</span>':"")+(D.signCd>0?'<span class="chip">Знак: '+D.signCd+'</span>':"")+
- (D.signBroken>0?'<span class="chip fire">Слом: '+D.signBroken+'</span>':"")+(D.heroBroken>0?'<span class="chip fire">Замах сбит: '+D.heroBroken+'</span>':"")+
+ (D.signBroken>0?'<span class="chip fire">Аард ×1.5: '+D.signBroken+'</span>':"")+(D.heroBroken>0?'<span class="chip fire">Замах сбит: '+D.heroBroken+'</span>':"")+
  (D.shield?'<span class="chip">Квен активен</span>':"")+(D.pBurn>0?'<span class="chip fire">Горишь: '+D.pBurn+'</span>':"")+'</div><img class="pix photo" src="'+heroImg(S.hero)+'"></div>'+
  '</div></div>';
  html+='<div class="lgnd">твои действия — <span class="lg-me">голубые</span> · противник — <span class="lg-foe">красные</span> · криты и знаки — <span class="lg-crit">золотые</span></div>';
@@ -1755,7 +1824,7 @@ function renderDuelBattle(fin){
   else html+='<div class="card" style="text-align:center">'+runeDiv()+'<big style="color:#d08070">ТЫ ПАЛ</big><div class="mut" style="margin:6px 0">Ты отлежался в таверне.'+(D.bet>0?' Кон проигран: −'+D.bet+' крон ушли сопернику.':' Золота Кольцо не тронуло.')+'</div><button class="btn gold" style="width:80%" onclick="dFinish()">В ТАВЕРНУ</button></div>';
  }else{
   var zbtns=function(kind){return Object.keys(ZONES).map(function(z){return '<button class="zbtn'+(D[kind==="atk"?"pAtk":"pDef"]===z?" sel":"")+'" onclick="dZone(\''+kind+"','"+z+'\')">'+ZONES[z]+"</button>"}).join("")};
-  html+='<div class="card ctrl"><div class="trow'+(D.timeLeft<=10?" red":"")+'"><span class="tnums">'+D.timeLeft+'</span><span class="tlabel">секунд на ход</span></div><div class="zrow">'+
+  html+='<div class="card ctrl"><div class="trow'+(D.timeLeft<=10?" red":"")+'"><span class="tnums">'+D.timeLeft+'</span><span class="tlabel">секунд на ход</span></div>'+mhud(f.name,D.hp,D.maxHp)+'<div class="zrow">'+
    '<div><div class="zlabel">'+swordIco()+' Атака</div><div class="zones">'+zbtns("atk")+'</div></div>'+
    '<div><div class="zlabel">'+shieldIco()+' Защита</div><div class="zones">'+zbtns("def")+'</div></div></div>'+
    dSignUI()+
@@ -1776,6 +1845,36 @@ function restartAll(){
 }
 
 /* ============ ВЫБОР ГЕРОЯ ============ */
+function codeReminder(){var r="";try{var f=localStorage.getItem("witcherArenaCodeLvl");if(S&&S.lvl>1&&S.lvl%5===0&&f!==String(S.lvl))r='<div class="tier" style="margin-top:6px">Пора выписать свежий код — уровень '+S.lvl+'.</div>'}catch(e){}return r}
+function _ck(s){var h=5381,i;for(i=0;i<s.length;i++)h=((h*33)^s.charCodeAt(i))>>>0;return h.toString(36)}
+function _b64e(o){var s=JSON.stringify(o),b=unescape(encodeURIComponent(s));return btoa(b).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"")}
+function _b64d(t){t=t.replace(/-/g,"+").replace(/_/g,"/");while(t.length%4)t+="=";return decodeURIComponent(escape(atob(t)))}
+function makeSaveCode(){var b=_b64e(S);return "KIK1-"+b+"-"+_ck(b)}
+function parseSaveCode(t){t=(t||"").replace(/\s+/g,"");if(t.length<12||t.slice(0,5).toUpperCase()!=="KIK1-")return null;var rest=t.slice(5),i=rest.lastIndexOf("-");if(i<0)return null;var b=rest.slice(0,i),c=rest.slice(i+1);if(c!==_ck(b))return null;var o;try{o=JSON.parse(_b64d(b))}catch(e){return null}if(!o||typeof o!=="object"||!HEROES[o.hero])return null;return o}
+function defaultsFor(h){var b=HEROES[h]?HEROES[h].base:HEROES.geralt.base;return{hero:h,lvl:1,exp:0,krona:60,pots:{swallow:1},wins:0,kills:0,wave:1,pts:0,str:b.str,agi:b.agi,int:b.int,end:b.end,hp:40+b.end*10,armor:null,owned:{},oils:{},seen:{},duelBet:100}}
+function _saveOv(html){var o=document.getElementById("saveCodeOv");if(!o){o=document.createElement("div");o.id="saveCodeOv";o.style.cssText="position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,.72);display:flex;align-items:center;justify-content:center;padding:16px";document.body.appendChild(o)}o.innerHTML=html;return o}
+function closeSaveCode(){var o=document.getElementById("saveCodeOv");if(o)o.remove()}
+function showSaveCode(){var code;try{code=makeSaveCode()}catch(e){_saveOv('<div class="card" style="width:100%;max-width:380px"><big>Ошибка</big><div class="mut" style="margin-top:6px">Не удалось собрать код. Открой экран персонажа ещё раз.</div><div class="row" style="margin-top:8px"><button class="btn" style="flex:1" onclick="closeSaveCode()">ЗАКРЫТЬ</button></div></div>');return}
+ try{localStorage.setItem("witcherArenaCodeLvl",String(S.lvl))}catch(e){}
+ _saveOv('<div class="card" style="width:100%;max-width:380px"><big>Код сохранения</big><div class="mut" style="margin-top:4px">Скопируй код и запиши в заметки или отправь себе в мессенджер. Потерянный код восстановить нельзя.</div><textarea id="saveCodeBox" readonly style="width:100%;margin-top:8px;height:120px;background:#101418;color:#e8dcc0;border:1px solid #5d8199;border-radius:8px;padding:8px;font-size:12px;font-family:monospace;resize:vertical">'+code+'</textarea><div class="row" style="margin-top:8px"><button class="btn gold" style="flex:1" onclick="copySaveCode()">СКОПИРОВАТЬ</button><button class="btn" style="flex:1" onclick="closeSaveCode()">ЗАКРЫТЬ</button></div></div>')}
+function copySaveCode(){var t=document.getElementById("saveCodeBox");if(!t)return;t.select();var ok=false;try{ok=document.execCommand("copy")}catch(e){}if(!ok&&navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(t.value).catch(function(){})}
+/* BOSS-CODE-REMINDER v20 (начало) — удалить эту функцию, чтобы убрать напоминание после боссов */
+function bossSaveCode(){var code;try{code=makeSaveCode()}catch(e){_saveOv('<div class="card" style="width:100%;max-width:380px"><big>Ошибка</big><div class="mut" style="margin-top:6px">Не удалось собрать код. Открой экран персонажа ещё раз.</div><div class="row" style="margin-top:8px"><button class="btn" style="flex:1" onclick="closeSaveCode()">ЗАКРЫТЬ</button></div></div>');return}
+ _saveOv('<div class="card" style="width:100%;max-width:380px"><big>Босс повержен!</big><div class="mut" style="margin-top:4px">Хороший момент выписать код сохранения. Скопируй его в заметки или отправь себе в мессенджер — чистка браузера сотрёт прогресс, а код вернёт его обратно.</div><textarea id="saveCodeBox" readonly style="width:100%;margin-top:8px;height:120px;background:#101418;color:#e8dcc0;border:1px solid #5d8199;border-radius:8px;padding:8px;font-size:12px;font-family:monospace;resize:vertical">'+code+'</textarea><div class="row" style="margin-top:8px"><button class="btn gold" style="flex:1" onclick="copySaveCode()">СКОПИРОВАТЬ</button><button class="btn" style="flex:1" onclick="closeSaveCode()">ЗАКРЫТЬ</button></div></div>')}
+/* BOSS-CODE-REMINDER v20 (конец) */
+
+function enterSaveCode(fromSelect){_saveOv('<div class="card" style="width:100%;max-width:380px"><big>Ввести код</big><div class="mut" style="margin-top:4px">Вставь свой код сохранения. '+(S?"Внимание: текущий прогресс будет заменён кодом.":"Игра продолжится с сохранённого места.")+'</div><textarea id="saveCodeIn" style="width:100%;margin-top:8px;height:120px;background:#101418;color:#e8dcc0;border:1px solid #5d8199;border-radius:8px;padding:8px;font-size:12px;font-family:monospace;resize:vertical"></textarea><div class="mut" id="saveCodeErr" style="margin-top:6px;color:#d86a5a;min-height:16px"></div><div class="row" style="margin-top:4px"><button class="btn gold" style="flex:1" onclick="doImportSave('+(fromSelect?"1":"0")+')">ВОССТАНОВИТЬ</button><button class="btn" style="flex:1" onclick="closeSaveCode()">ОТМЕНА</button></div></div>');
+ setTimeout(function(){var t=document.getElementById("saveCodeIn");if(t)t.focus()},50)}
+function doImportSave(fromSelect){var el=document.getElementById("saveCodeIn");if(!el)return;var o=parseSaveCode(el.value);
+ if(!o){var er=document.getElementById("saveCodeErr");if(er)er.textContent="Код повреждён — проверь, всё ли скопировалось";return}
+ if(S&&!confirm("Ввести код — текущий прогресс будет заменён. Продолжить?"))return;
+ var base=defaultsFor(o.hero),k;for(k in base){if(!(k in o))o[k]=base[k]}
+ if(o.lvl<1)o.lvl=1;if(o.krona<0)o.krona=0;if(o.hp<1)o.hp=40+HEROES[o.hero].base.end*10;
+ S=o;B=null;try{localStorage.removeItem("witcherArenaCodeLvl")}catch(e){}
+ try{if(S.title)localStorage.setItem("witcherArenaTitle",S.title);else localStorage.removeItem("witcherArenaTitle")}catch(e){}
+ save();closeSaveCode();
+ if(fromSelect){$("screen-select").style.display="none";$("screen-main").style.display="";render()}
+ else render()}
 function renderSelect(){
  var html='<div style="grid-column:1/-1">'+runeDiv()+'</div>';
  var _t0=null;try{_t0=localStorage.getItem("witcherArenaTitle")}catch(e){}
@@ -1814,7 +1913,16 @@ function newGame(){
  save();
  $("screen-select").style.display="none";$("screen-main").style.display="";
  render();
+ /* BOSS-CODE-REMINDER v20 (начало) — удалить вызов, чтобы убрать совет при старте */
+ tipOnce();
+ /* BOSS-CODE-REMINDER v20 (конец) */
 }
+/* BOSS-CODE-REMINDER v20 (начало) — удалить эту функцию, чтобы убрать совет при старте */
+function tipOnce(){var seen=null;try{seen=localStorage.getItem("witcherArenaTip")}catch(e){}
+ if(seen)return;
+ try{localStorage.setItem("witcherArenaTip","1")}catch(e){}
+ _saveOv('<div class="card" style="width:100%;max-width:380px"><big>Совет</big><div class="mut" style="margin-top:6px">Прогресс живёт в памяти этого браузера. Выписывай код сохранения (ПЕРСОНАЖ → Код сохранения) в заметки после каждого заметного скачка — чистка браузера сотрёт прогресс, а код вернёт его.</div><div class="row" style="margin-top:8px"><button class="btn gold" style="flex:1" onclick="showSaveCode()">СРАЗУ КОД</button><button class="btn" style="flex:1" onclick="closeSaveCode()">ПОНЯЛ</button></div></div>')}
+/* BOSS-CODE-REMINDER v20 (конец) */
 function render(){
  renderTabs();renderTop();
  $("tabBody").innerHTML=tab==="hero"?renderPerson():tab==="arena"?renderArena():tab==="duel"?renderDuel():tab==="tavern"?renderTavern():renderShop();
@@ -1825,7 +1933,7 @@ function showTitle(){$("screen-title").classList.add("show");$("screen-select").
 (function init(){
  var saved=load();
  
- if(saved&&saved.hero&&HEROES[saved.hero]){S=saved;S.wave=S.wave||1;S.wins=S.wins||0;S.exp=S.exp||0;S.krona=S.krona||0;S.pts=S.pts||0;S.kills=S.kills||0;S.str=S.str||HEROES[S.hero].base.str;S.agi=S.agi||HEROES[S.hero].base.agi;S.int=S.int||HEROES[S.hero].base.int;S.end=S.end||HEROES[S.hero].base.end;S.owned=S.owned||{};S.oils=S.oils||{};S.seen=S.seen||{};S.pots=S.pots||{swallow:S.potions||1};if(S.hp==null)S.hp=maxHp();S.owned=S.owned||{};S.oils=S.oils||{};S.seen=S.seen||{};S.barLvl=S.barLvl||0;if(S.armor){if(typeof S.armor==="string"){var _id=S.armor;if(!ARMORS[_id]&&!MAGEGEARS[_id]){var _m={};for(var _k in ARMORS)_m[ARMORS[_k].name]=_k;for(var _k2 in MAGEGEARS)_m[MAGEGEARS[_k2].name]=_k2;_id=_m[S.armor]||null}S.armor=_id?{school:_id,tier:0}:null}else if(!S.armor.school||(!gearObj(S.armor.school)))S.armor=null;else if(typeof S.armor.tier!=="number")S.armor.tier=0;if(S.armor&&isMage()&&!MAGEGEARS[S.armor.school])S.armor=null;if(S.armor&&!isMage()&&!ARMORS[S.armor.school])S.armor=null;}if(isMage()&&S.armor&&ARMORS[S.armor.school])S.armor=null;
+ if(saved&&saved.hero&&HEROES[saved.hero]){S=saved;S.wave=S.wave||1;S.wins=S.wins||0;S.exp=S.exp||0;S.krona=S.krona||0;S.pts=S.pts||0;S.kills=S.kills||0;S.str=S.str||HEROES[S.hero].base.str;S.agi=S.agi||HEROES[S.hero].base.agi;S.int=S.int||HEROES[S.hero].base.int;S.end=S.end||HEROES[S.hero].base.end;S.owned=S.owned||{};if(S.oils){var _ob=0;for(var _ok in S.oils)_ob+=(S.oils[_ok]||0);if(_ob>0){S.oilOwned=true;S.oilStage=Math.max(S.oilStage||0,Math.min(5,_ob))}S.oils=null}S.oilOwned=!!S.oilOwned;S.oilStage=S.oilStage||0;S.oilWorn=!!S.oilWorn;S.seen=S.seen||{};S.pots=S.pots||{swallow:S.potions||1};if(S.hp==null)S.hp=maxHp();S.owned=S.owned||{};if(S.oils){var _ob=0;for(var _ok in S.oils)_ob+=(S.oils[_ok]||0);if(_ob>0){S.oilOwned=true;S.oilStage=Math.max(S.oilStage||0,Math.min(5,_ob))}S.oils=null}S.oilOwned=!!S.oilOwned;S.oilStage=S.oilStage||0;S.oilWorn=!!S.oilWorn;S.seen=S.seen||{};S.barLvl=S.barLvl||0;if(S.armor){if(typeof S.armor==="string"){var _id=S.armor;if(!ARMORS[_id]&&!MAGEGEARS[_id]){var _m={};for(var _k in ARMORS)_m[ARMORS[_k].name]=_k;for(var _k2 in MAGEGEARS)_m[MAGEGEARS[_k2].name]=_k2;_id=_m[S.armor]||null}S.armor=_id?{school:_id,tier:0}:null}else if(!S.armor.school||(!gearObj(S.armor.school)))S.armor=null;else if(typeof S.armor.tier!=="number")S.armor.tier=0;if(S.armor&&isMage()&&!MAGEGEARS[S.armor.school])S.armor=null;if(S.armor&&!isMage()&&!ARMORS[S.armor.school])S.armor=null;}if(isMage()&&S.armor&&ARMORS[S.armor.school])S.armor=null;
  if(S.rt&&S.hp<maxHp()){
   var el=Math.floor((Date.now()-S.rt)/5000);
   if(el>0)S.hp=Math.min(maxHp(),S.hp+el);
@@ -1836,7 +1944,7 @@ function showTitle(){$("screen-title").classList.add("show");$("screen-select").
  $("btnStart").onclick=newGame;
   $("btnEnter").onclick=function(){$("screen-title").classList.remove("show");$("screen-select").style.display="";renderSelect();};
  
- window.G={get S(){return S},set S(v){S=v},get B(){return B},newGame:newGame,startBattle:startBattle,pAttack:pAttack,useSkill:useSkill,buyArmor:buyArmor,wearArmor:wearArmor,removeArmor:removeArmor,upgradeArmor:upgradeArmor,buyOil:buyOil,applyOil:applyOil,resetProgress:resetProgress,KEY:KEY,render:render,makeEnemy:makeEnemy,finishBattle:finishBattle};
+ window.G={get S(){return S},set S(v){S=v},get B(){return B},newGame:newGame,startBattle:startBattle,pAttack:pAttack,useSkill:useSkill,buyArmor:buyArmor,wearArmor:wearArmor,removeArmor:removeArmor,upgradeArmor:upgradeArmor,buyOil:buyOil,wearOil:wearOil,washOil:washOil,upgradeOil:upgradeOil,resetProgress:resetProgress,KEY:KEY,render:render,makeEnemy:makeEnemy,finishBattle:finishBattle};
 })();
 
 /* ===== Новогодний снег ===== */
