@@ -1441,7 +1441,9 @@ function win(){
 function lose(){
  B.over=true;B.phase="done";B.won=false;sLose();
  S.hp=Math.max(1,Math.round(maxHp()*0.5));
- logLine("Ты падаешь... ведьмак не умирает так просто","bad");
+ S.krona+=10;
+ addExp(5);
+ logLine("Ты падаешь... но уходишь не с пустыми руками: +10 крон, +5 опыта ✨","bad");
  save();renderBattle(true);
 }
 function finishBattle(){
