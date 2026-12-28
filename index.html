@@ -1521,11 +1521,12 @@ function renderBattle(fin){
  '</div></div>';
  html+='<div class="lgnd">твои действия — <span class="lg-me">голубые</span> · противник — <span class="lg-foe">красные</span> · криты и знаки — <span class="lg-crit">золотые</span></div>';html+='<div class="log" id="blog">'+(B.log.length?B.log.join(""):'<div class="info">Бой начался! Выбери зоны и бей.</div>')+"</div>";
  if(B.over){
-  if(B.won)html+='<div class="card" style="text-align:center">'+runeDiv()+'<big>ПОБЕДА!</big><div style="margin:6px 0">Получено: '+kron(B.e.k)+' · опыт ✨ '+B.e.xp+'</div><button class="btn gold" id="btnFight2" style="width:80%" onclick="finishBattle()">ДАЛЬШЕ</button></div>';
-  /* BOSS-CODE-REMINDER v20 (начало) — удалить этот блок, чтобы убрать напоминание после боссов */
-  if(B.won&&B.e.boss)html+='<div class="card" style="text-align:center"><div class="mut">Босс повержен! Прогресс живёт в памяти этого браузера — выпиши код сохранения, чтобы не потерять его при чистке данных.</div><button class="btn" style="margin-top:6px;width:80%" onclick="bossSaveCode()">МОЙ КОД СОХРАНЕНИЯ</button></div>';
-  /* BOSS-CODE-REMINDER v20 (конец) */
-  else html+='<div class="card" style="text-align:center">'+runeDiv()+'<big style="color:#d08070">ТЫ ПАЛ</big><div class="mut" style="margin:6px 0">Ведьмак отлежался в таверне и готов к новым боям.</div><button class="btn gold" id="btnFight2" style="width:80%" onclick="finishBattle()">В ТАВЕРНУ</button></div>';
+  if(B.won){
+   html+='<div class="card" style="text-align:center">'+runeDiv()+'<big>ПОБЕДА!</big><div style="margin:6px 0">Получено: '+kron(B.e.k)+' · опыт ✨ '+B.e.xp+'</div><button class="btn gold" id="btnFight2" style="width:80%" onclick="finishBattle()">ДАЛЬШЕ</button></div>';
+   /* BOSS-CODE-REMINDER v20 (начало) — удалить этот блок, чтобы убрать напоминание после боссов */
+   if(B.e.boss)html+='<div class="card" style="text-align:center"><div class="mut">Босс повержен! Прогресс живёт в памяти этого браузера — выпиши код сохранения, чтобы не потерять его при чистке данных.</div><button class="btn" style="margin-top:6px;width:80%" onclick="bossSaveCode()">МОЙ КОД СОХРАНЕНИЯ</button></div>';
+   /* BOSS-CODE-REMINDER v20 (конец) */
+  }else html+='<div class="card" style="text-align:center">'+runeDiv()+'<big style="color:#d08070">ТЫ ПАЛ</big><div class="mut" style="margin:6px 0">Ведьмак отлежался в таверне и готов к новым боям.</div><button class="btn gold" id="btnFight2" style="width:80%" onclick="finishBattle()">В ТАВЕРНУ</button></div>';
  }else{
   var zbtns=function(kind){return Object.keys(ZONES).map(function(z){return '<button class="zbtn'+(B[kind==="atk"?"pAtk":"pDef"]===z?" sel":"")+'" onclick="pickZone(\''+kind+"','"+z+'\')">'+ZONES[z]+"</button>"}).join("")};
   html+='<div class="card ctrl"><div class="trow'+(B.timeLeft<=10?" red":"")+'"><span class="tnums">'+B.timeLeft+'</span><span class="tlabel">секунд на ход</span></div>'+mhud(e.name,e.hp,e.maxHp)+'<div class="zrow">'+
