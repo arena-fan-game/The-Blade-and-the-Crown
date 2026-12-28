@@ -198,6 +198,18 @@ table.htab{width:100%;border-collapse:collapse;font-size:13.5px}
 @media(prefers-reduced-motion:reduce){.ember{display:none}.tmark,.tname,.tsub,.tenter{animation:none;opacity:1}}
 @media(max-width:520px){.tname{font-size:32px}}
 
+.thinkwrap{display:flex;align-items:center;justify-content:center;gap:8px;padding:8px 0;font-size:14px;font-weight:600;color:#e8c26a;letter-spacing:.5px;text-shadow:0 0 8px rgba(232,194,106,.25);white-space:nowrap}
+.swords{width:20px;height:20px;flex:none;animation:swpulse 1.7s ease-in-out infinite;transform-origin:center;max-width:20px;max-height:20px}
+.swords .sw{stroke:#e8c26a;stroke-width:3;stroke-linecap:round;fill:none}
+.swords .swg{stroke:#c9a24a;stroke-width:2.6;stroke-linecap:round;fill:none}
+@keyframes swpulse{0%,100%{transform:scale(1) rotate(0deg);filter:drop-shadow(0 0 0 rgba(232,194,106,0))}50%{transform:scale(1.12) rotate(-1deg);filter:drop-shadow(0 0 5px rgba(232,194,106,.75))}}
+.tdots{display:inline-flex;gap:4px;flex:none;margin-left:2px}
+.tdots i{width:5px;height:5px;border-radius:50%;background:#e8c26a;opacity:.25;animation:tdot 1.2s ease-in-out infinite}
+.tdots i:nth-child(2){animation-delay:.2s}
+.tdots i:nth-child(3){animation-delay:.4s}
+@keyframes tdot{0%,60%,100%{opacity:.25;transform:translateY(0)}30%{opacity:1;transform:translateY(-2px)}}
+@media(prefers-reduced-motion:reduce){.swords{animation:none}.tdots i{animation:none;opacity:.75}}
+
 </style>
 
 </head>
@@ -1176,7 +1188,7 @@ function renderShop(){
   if(!isMage()){
   var _ol=S.oilOwned,_st=S.oilStage||1;
   html+='<div class="card"><div class="row">'+oilIcon(46,_st)+'<div class="grow"><b>Ведьмачье масло</b>'+(_ol?' <span class="tier">стадия '+_st+'/5</span>':'')+
-   '<div class="mut">'+(_ol?('+'+oilBonus()+' к урону по чудовищам — мечом и умениями. Надетое масло работает само, в бою нажимать ничего не нужно.'):('Одно масло на все твари: +'+OIL_UPG[0]+' к урону по чудовищам. Надевается как броня и работает само.'))+'</div></div>';
+   '<div class="mut">'+(_ol?('+'+oilBonus()+' к урону по чудовищам — мечом и умениями. Надетое масло работает само, в бою нажимать ничего не нужно.'):('Одно масло на все твари: +'+OIL_UPG[0]+' к урону по чудовищам. Надевается как броня и работает само.'))+'</div></div></div>';
   html+='<div class="row" style="margin-top:6px;flex-wrap:wrap">';
   if(!_ol)html+='<button class="btn gold" onclick="buyOil()" '+(S.krona<OIL_PRICE?"disabled":"")+'>КУПИТЬ — '+kron(OIL_PRICE)+'</button>';
   else{
@@ -1248,13 +1260,28 @@ function startPickTimer(){
  },1000);
 }
 function stopPickTimer(){if(B&&B.timer){clearInterval(B.timer);B.timer=null}}
+var TS_SWORDS='<svg class="swords" viewBox="0 0 40 40" aria-hidden="true"><path class="sw" d="M33 7 L15.5 24.5"/><path class="sw" d="M15.5 24.5 L9.5 30.5"/><path class="swg" d="M12 21 L19 28"/><circle class="swg" cx="8.2" cy="31.8" r="1.8"/><path class="sw" d="M7 7 L24.5 24.5"/><path class="sw" d="M24.5 24.5 L30.5 30.5"/><path class="swg" d="M27 22 L22 27"/><circle class="swg" cx="31.8" cy="31.8" r="1.8"/></svg>';
+function foeThinkSecs(){return 2+rnd(14)}
+function scheduleEnemy(){
+ if(!B||B.over)return;
+ if(B.e.stunned){B.e.stunned=false;logLine(B.e.name+" оглушён и пропускает удар","foe");return endTurn()}
+ B.think=true;B.pending=true;B.phase="pick";B.thinkN=(B.thinkN||0)+1;
+ var my=B.thinkN;
+ logLine("Ожидание хода противника…","foe");
+ renderBattle();
+ setTimeout(function(){
+  if(!B||B.over||!B.think||B.thinkN!==my)return;
+  B.think=false;B.pending=false;
+  enemyTurn();
+ },foeThinkSecs()*1000);
+}
 function doAttack(){
  var h=HEROES[S.hero],e=B.e;
  logLine("Ты бьёшь в "+ZONER[B.pAtk]+" — противник защищает "+ZONER[e.defZone],"me");
  resolveHit(atk(),B.pAtk,e.defZone,false);
  if(e.hp<=0)return win();
  if(e.stunned){e.stunned=false;logLine(e.name+" оглушён и пропускает удар","foe");return endTurn()}
- enemyTurn();
+ scheduleEnemy();
 }
 function useSkill(){
  if(!B||B.over||B.phase!=="pick"||B.skillCd>0||B.pending||!HEROES[S.hero].skill)return;
@@ -1322,7 +1349,7 @@ function doSkill(){
   if(e.hp<=0)return win();
  }
  B.skillCd=h.skill.cd+1;
- enemyTurn();
+ scheduleEnemy();
 }
 var POTIONS={
  honey:{name:"Белый мёд",ico:"🍯",price:30,desc:"Снимает сглаз и лёд, возвращает время на ход — лучшая скважина против проклятий боссов"},
@@ -1448,6 +1475,7 @@ function lose(){
 }
 function finishBattle(){
  stopPickTimer();
+ if(B){B.think=false;B.pending=false;B.thinkN=(B.thinkN||0)+1}
  B=null;$("screen-battle").style.display="none";$("screen-main").style.display="";tab="arena";render();
 }
 
@@ -1531,7 +1559,8 @@ function renderBattle(fin){
   }else html+='<div class="card" style="text-align:center">'+runeDiv()+'<big style="color:#d08070">ТЫ ПАЛ</big><div class="mut" style="margin:6px 0">Ведьмак отлежался в таверне и готов к новым боям.</div><button class="btn gold" id="btnFight2" style="width:80%" onclick="finishBattle()">В ТАВЕРНУ</button></div>';
  }else{
   var zbtns=function(kind){return Object.keys(ZONES).map(function(z){return '<button class="zbtn'+(B[kind==="atk"?"pAtk":"pDef"]===z?" sel":"")+'" onclick="pickZone(\''+kind+"','"+z+'\')">'+ZONES[z]+"</button>"}).join("")};
-  html+='<div class="card ctrl"><div class="trow'+(B.timeLeft<=10?" red":"")+'"><span class="tnums">'+B.timeLeft+'</span><span class="tlabel">секунд на ход</span></div>'+mhud(e.name,e.hp,e.maxHp)+'<div class="zrow">'+
+  if(B.think)html+='<div class="card ctrl">'+mhud(e.name,e.hp,e.maxHp)+'<div class="thinkwrap">'+TS_SWORDS+'<span>Ожидание хода противника</span><span class="tdots"><i></i><i></i><i></i></span></div></div>';
+  else html+='<div class="card ctrl"><div class="trow'+(B.timeLeft<=10?" red":"")+'"><span class="tnums">'+B.timeLeft+'</span><span class="tlabel">секунд на ход</span></div>'+mhud(e.name,e.hp,e.maxHp)+'<div class="zrow">'+
    '<div><div class="zlabel">'+swordIco()+' Атака</div><div class="zones">'+zbtns("atk")+'</div></div>'+
    '<div><div class="zlabel">'+shieldIco()+' Защита</div><div class="zones">'+zbtns("def")+'</div></div></div>'+
    signsUI()+
@@ -1629,6 +1658,18 @@ function dTimerStart(){
  },1000);
 }
 function dTimerStop(){if(D&&D.timer){clearInterval(D.timer);D.timer=null}}
+function dScheduleEnemy(){
+ if(!D||D.over)return;
+ D.think=true;D.pending=true;D.phase="pick";D.thinkN=(D.thinkN||0)+1;
+ var my=D.thinkN;
+ dLog("Ожидание хода противника…","foe");
+ renderDuelBattle();
+ setTimeout(function(){
+  if(!D||D.over||!D.think||D.thinkN!==my)return;
+  D.think=false;D.pending=false;
+  dEnemyTurn();
+ },foeThinkSecs()*1000);
+}
 function dAttack(){
  if(!D||D.over||D.phase!=="pick"||D.pending)return;
  dTimerStop();D.pending=true;sMark();
@@ -1642,7 +1683,7 @@ function dStrike(){
  if(D.hp<=0)return dWin();
  if(f.kind==="counter"&&!dCounter(0.6,"Сесиль отвечает контрударом"))return;
  if(f.kind==="riposte"&&!dCounter(0.4,"Эгель мгновенно бьёт выпадом"))return;
- dEnemyTurn();
+ dScheduleEnemy();
 }
 function dCounter(part,txt){
  var f=D.f;
@@ -1728,7 +1769,7 @@ function dSign(k){
   if(D.hp<=0)return dWin()}
  else{sSkill("stun");D.signBroken=1;dLog("ААРД! Стойка соперника сбита: твой следующий удар мечом усилен ×1.5","me crit")}
  D.signCd=SIGN_INFO[k].cd+1;
- dEnemyTurn();
+ dScheduleEnemy();
 }
 function dUseSkill(){
  if(!D||D.over||D.phase!=="pick"||D.skillCd>0||D.pending||!HEROES[S.hero].skill)return;
@@ -1745,7 +1786,7 @@ function dUseSkill(){
   if(D.hp<=0)return dWin()}
  D.skillCd=h.skill.cd+1;
  if(f.stunned){f.stunned=false;dLog(f.name+" оглушён и пропускает удар","foe");dEnd();return}
- dEnemyTurn();
+ dScheduleEnemy();
 }
 function dPotion(k){
  k=k||"swallow";
@@ -1791,6 +1832,7 @@ function dLose(){
 }
 function dFinish(){
  dTimerStop();
+ if(D){D.think=false;D.pending=false;D.thinkN=(D.thinkN||0)+1}
  if(D&&!D.over&&D.bet>0){S.krona=Math.max(0,S.krona-D.bet);S.duelLast={b:D.bet,w:false};S.duelNote="Ты отступил с кона — ставка ушла сопернику: −"+D.bet+" крон";}
  D=null;
  $("screen-battle").style.display="none";$("screen-main").style.display="";tab="duel";render();window.scrollTo(0,0);
@@ -1827,7 +1869,8 @@ function renderDuelBattle(fin){
   else html+='<div class="card" style="text-align:center">'+runeDiv()+'<big style="color:#d08070">ТЫ ПАЛ</big><div class="mut" style="margin:6px 0">Ты отлежался в таверне.'+(D.bet>0?' Кон проигран: −'+D.bet+' крон ушли сопернику.':' Золота Кольцо не тронуло.')+'</div><button class="btn gold" style="width:80%" onclick="dFinish()">В ТАВЕРНУ</button></div>';
  }else{
   var zbtns=function(kind){return Object.keys(ZONES).map(function(z){return '<button class="zbtn'+(D[kind==="atk"?"pAtk":"pDef"]===z?" sel":"")+'" onclick="dZone(\''+kind+"','"+z+'\')">'+ZONES[z]+"</button>"}).join("")};
-  html+='<div class="card ctrl"><div class="trow'+(D.timeLeft<=10?" red":"")+'"><span class="tnums">'+D.timeLeft+'</span><span class="tlabel">секунд на ход</span></div>'+mhud(f.name,D.hp,D.maxHp)+'<div class="zrow">'+
+  if(D.think)html+='<div class="card ctrl">'+mhud(f.name,D.hp,D.maxHp)+'<div class="thinkwrap">'+TS_SWORDS+'<span>Ожидание хода противника</span><span class="tdots"><i></i><i></i><i></i></span></div></div>';
+  else html+='<div class="card ctrl"><div class="trow'+(D.timeLeft<=10?" red":"")+'"><span class="tnums">'+D.timeLeft+'</span><span class="tlabel">секунд на ход</span></div>'+mhud(f.name,D.hp,D.maxHp)+'<div class="zrow">'+
    '<div><div class="zlabel">'+swordIco()+' Атака</div><div class="zones">'+zbtns("atk")+'</div></div>'+
    '<div><div class="zlabel">'+shieldIco()+' Защита</div><div class="zones">'+zbtns("def")+'</div></div></div>'+
    dSignUI()+
