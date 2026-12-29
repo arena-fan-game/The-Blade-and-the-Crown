@@ -828,7 +828,8 @@ var selHero=null;   // выбор на старте
 var tab="arena";
 /* == МЕДЛЕННОЕ ВОССТАНОВЛЕНИЕ HP ВНЕ БОЯ == */
 function regenTick(){
-  if(!S||!S.hero||B)return;              // во время боя регенерации нет
+  if(!S||!S.hero)return;
+  if(B||D){S.rt=Date.now();return}       // во время боя (сюжет и арена) регенерация заморожена и не копит время
   var now=Date.now();
   if(S.hp>=maxHp()){S.rt=now;return}
   if(!S.rt)S.rt=now;
@@ -1476,7 +1477,7 @@ function lose(){
 function finishBattle(){
  stopPickTimer();
  if(B){B.think=false;B.pending=false;B.thinkN=(B.thinkN||0)+1}
- B=null;$("screen-battle").style.display="none";$("screen-main").style.display="";tab="arena";render();
+ B=null;S.rt=Date.now();$("screen-battle").style.display="none";$("screen-main").style.display="";tab="arena";render();
 }
 
 function heroTitle(){
@@ -1834,7 +1835,7 @@ function dFinish(){
  dTimerStop();
  if(D){D.think=false;D.pending=false;D.thinkN=(D.thinkN||0)+1}
  if(D&&!D.over&&D.bet>0){S.krona=Math.max(0,S.krona-D.bet);S.duelLast={b:D.bet,w:false};S.duelNote="Ты отступил с кона — ставка ушла сопернику: −"+D.bet+" крон";}
- D=null;
+ D=null;S.rt=Date.now();
  $("screen-battle").style.display="none";$("screen-main").style.display="";tab="duel";render();window.scrollTo(0,0);
 }
 function renderDuelBattle(fin){
@@ -1981,7 +1982,7 @@ function showTitle(){$("screen-title").classList.add("show");$("screen-select").
  
  if(saved&&saved.hero&&HEROES[saved.hero]){S=saved;S.wave=S.wave||1;S.wins=S.wins||0;S.exp=S.exp||0;S.krona=S.krona||0;S.pts=S.pts||0;S.kills=S.kills||0;S.str=S.str||HEROES[S.hero].base.str;S.agi=S.agi||HEROES[S.hero].base.agi;S.int=S.int||HEROES[S.hero].base.int;S.end=S.end||HEROES[S.hero].base.end;S.owned=S.owned||{};if(S.oils){var _ob=0;for(var _ok in S.oils)_ob+=(S.oils[_ok]||0);if(_ob>0){S.oilOwned=true;S.oilStage=Math.max(S.oilStage||0,Math.min(5,_ob))}S.oils=null}S.oilOwned=!!S.oilOwned;S.oilStage=S.oilStage||0;S.oilWorn=!!S.oilWorn;S.seen=S.seen||{};S.pots=S.pots||{swallow:S.potions||1};if(S.hp==null)S.hp=maxHp();S.owned=S.owned||{};if(S.oils){var _ob=0;for(var _ok in S.oils)_ob+=(S.oils[_ok]||0);if(_ob>0){S.oilOwned=true;S.oilStage=Math.max(S.oilStage||0,Math.min(5,_ob))}S.oils=null}S.oilOwned=!!S.oilOwned;S.oilStage=S.oilStage||0;S.oilWorn=!!S.oilWorn;S.seen=S.seen||{};S.barLvl=S.barLvl||0;if(S.armor){if(typeof S.armor==="string"){var _id=S.armor;if(!ARMORS[_id]&&!MAGEGEARS[_id]){var _m={};for(var _k in ARMORS)_m[ARMORS[_k].name]=_k;for(var _k2 in MAGEGEARS)_m[MAGEGEARS[_k2].name]=_k2;_id=_m[S.armor]||null}S.armor=_id?{school:_id,tier:0}:null}else if(!S.armor.school||(!gearObj(S.armor.school)))S.armor=null;else if(typeof S.armor.tier!=="number")S.armor.tier=0;if(S.armor&&isMage()&&!MAGEGEARS[S.armor.school])S.armor=null;if(S.armor&&!isMage()&&!ARMORS[S.armor.school])S.armor=null;}if(isMage()&&S.armor&&ARMORS[S.armor.school])S.armor=null;
  if(S.rt&&S.hp<maxHp()){
-  var el=Math.floor((Date.now()-S.rt)/5000);
+  var el=Math.floor((Date.now()-S.rt)/5000)*2;
   if(el>0)S.hp=Math.min(maxHp(),S.hp+el);
  }
  S.rt=Date.now();
