@@ -371,12 +371,12 @@ table.htab{width:100%;border-collapse:collapse;font-size:13.5px}
       <div class="card hcard" id="h-stats">
         <div class="hsec">Характеристики</div>
         <ul>
-          <li><b>Сила</b> — урон меча: Сила × 2 (плюс прибавка за уровень). Для ведьмака это главный стат.</li>
+          <li><b>Сила</b> — урон меча: Сила × 2. Для ведьмака это главный стат.</li>
           <li><b>Ловкость</b> — шанс уклонения (+1.75% за очко). База уклонения: у ведьмаков 10%, у чародеек ровно 2% — у чародеек её растят только вложенные в Ловкость очки.</li>
           <li><b>Интуиция</b> — шанс крита (+1% за очко). Для чародеек это главный стат: +2 к обычной атаке за очко и сила всех умений.</li>
           <li>Шанс крита: базовые <b>5%</b> есть у каждого героя, плюс прибавки от Интуиции — уже с 1-го уровня он не нулевой.</li>
           <li><b>Выносливость</b> — +10 здоровья за очко.</li>
-          <li>Максимум HP = 40 + Выносливость × 10 + 6 × (уровень − 1).</li>
+          <li>Максимум HP = 40 + Выносливость × 10.</li>
         </ul>
       </div>
 
@@ -395,7 +395,7 @@ table.htab{width:100%;border-collapse:collapse;font-size:13.5px}
         <ul>
           <li>Опыт ✨ за врага = награда × 5.6. До следующего уровня нужно <b>60 × текущий уровень</b> очков.</li>
           <li>За каждый новый уровень: <b>2 очка характеристик</b> и полное лечение. Распределяй кнопками «+» на экране персонажа.</li>
-          <li>С уровнем сами растут здоровье и урон (в формулах есть прибавка «+ уровень»).</li>
+          
           <li>Ошибся в прокачке? На экране персонажа есть <b>переточка</b>: за <span class="krona"><span class="tcoin" style="margin:0 .28em 0 0"><span class="tcoin-face"></span></span>1000</span> крон все вложенные очки вернутся свободными, статы откатятся до врождённых — распределяй заново в любой момент.</li>
         </ul>
       </div>
@@ -503,7 +503,7 @@ table.htab{width:100%;border-collapse:collapse;font-size:13.5px}
         <div class="hsec">Чародейки</div>
         <p>Трисс и Йеннифэр играют иначе, чем ведьмаки: слабый меч, но вся сила — в интуиции.</p>
         <ul>
-          <li><b>Атака</b> = Сила × 2 + Интуиция × 2 + уровень + бонус посоха. Качай интуицию прежде всего.</li>
+          <li><b>Атака</b> = Сила × 2 + Интуиция × 2 + бонус посоха. Качай интуицию прежде всего.</li>
           <li><b>Магический барьер</b> поглощает часть урона врага до всего остального: <span class="hl">20% базово</span> + снаряжение (Мантия Аретузы +5%, Амулет Пустоты +10%, множитель качества) + умение «Постижение барьера» (+5% за ранг, 4 ранга: 120 → 240 → 360 → 480 крон). Потолок — <b>90%</b> (столько же — максимум уклонения и шанса крита: выше 90% они не растут). На полной прокачке — до 66%.</li>
           <li>Текущий процент барьера виден на экране персонажа и в лавке, а в бою каждый сработавший барьер пишется в чате боя.</li>
           <li>Доспехи школ чародейкам не положены — только магическое снаряжение (и наоборот).</li>
@@ -865,8 +865,8 @@ function kron(v){return '<span class="krona"><span class="tcoin" style="margin:0
 function aStat(k){var v=S[k];if(S.armor){var a=gearObj(S.armor.school);if(a.bonus[k])v+=Math.round(a.bonus[k]*(1+0.4*S.armor.tier))}return v}
 function heroEdge(k){if(!S||!S.hero)return 0;var h=HEROES[S.hero];return h&&h.edge?(h.edge[k]||0):0}
 function isMage(){return S.hero==="triss"||S.hero==="yennefer"}
-function maxHp(){return 40+aStat("end")*10+heroEdge("hp")+(S.lvl-1)*6}
-function atk(){return aStat("str")*2+(isMage()?Math.round(aStat("int")*2)+gearAtk():0)+S.lvl+heroEdge("atk")}
+function maxHp(){return 40+aStat("end")*10+heroEdge("hp")}
+function atk(){return aStat("str")*2+(isMage()?Math.round(aStat("int")*2)+gearAtk():0)+heroEdge("atk")}
 function dodgeC(){if(isMage())return Math.min(90,2+Math.round(Math.max(0,aStat("agi")-HEROES[S.hero].base.agi)*1.75));return Math.min(90,10+Math.round(aStat("agi")*1.75)+heroEdge("dodge"))}
 function critC(){var c=5+aStat("int")+heroEdge("crit");if(S.armor&&gearObj(S.armor.school).crit)c+=gearObj(S.armor.school).crit*(S.armor.tier+1);return Math.min(90,c)}
 function armorDef(){if(!S.armor)return 0;return Math.round(gearObj(S.armor.school).def*TIERMULT[S.armor.tier])}
