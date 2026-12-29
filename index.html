@@ -54,6 +54,7 @@ h1{font-family:Georgia,"PT Serif",serif;color:var(--gold);font-size:23px;letter-
 .sgn .sgcd{font-size:10.5px;color:#f0c060;text-shadow:0 1px 1px #000;white-space:nowrap}
 .sgn.cd{opacity:.5;cursor:default}
 .sgn.cd:hover{border-color:var(--line)}
+.zbtn.sgn{position:relative;overflow:hidden;border-color:var(--line);background:#101922;box-shadow:none;padding:5px 8px} .zbtn.sgn:hover{border-color:#4a6a86;box-shadow:none} .zbtn.sgn::after{content:"";position:absolute;left:0;right:0;bottom:0;height:3px;background:#5d8199;opacity:.9;transition:opacity .15s} .zbtn.sgn.sg-quen::after{background:#ffc457} .zbtn.sgn.sg-igni::after{background:#ff5a1f} .zbtn.sgn.sg-aard::after{background:#47a5e8} .sgn.cd.sg-quen,.sgn.cd.sg-igni,.sgn.cd.sg-aard{opacity:.55;cursor:default} .sgn.cd:hover{border-color:var(--line);box-shadow:none}
 .bar{height:14px;background:#060a10;border:1px solid #33485e;border-radius:3px;overflow:hidden;position:relative}
 .bar>i{display:block;height:100%;background:linear-gradient(#6a9a55,#3a6a35);transition:width .3s}
 .bar.en>i{background:linear-gradient(#a05050,#6a3030)}
@@ -165,9 +166,6 @@ table.htab{width:100%;border-collapse:collapse;font-size:13.5px}
 #heroGrid .hcard:hover{transform:translateY(-2px);border-color:#5a7a96}
 #heroGrid .hcard .hstats{margin-top:auto;padding-top:6px;border-top:1px solid rgba(61,86,110,.55)}
 @media(max-width:520px){#heroGrid{grid-template-columns:1fr}}
-.hmore{display:inline-block;margin-top:5px;padding:2px 10px;border:1px solid var(--line);border-radius:11px;background:rgba(168,200,228,.07);color:var(--gold2);font-size:11px;cursor:pointer}
-.hlorefull{display:none;margin-top:6px;padding-left:9px;border-left:2px solid var(--line);color:var(--txt);font-size:12.5px;line-height:1.45;text-align:left}
-.hcard.open .hlorefull{display:block}
 
 /* ===== титульный экран ===== */
 #screen-title{position:fixed;inset:0;z-index:50;display:none;overflow:hidden}
@@ -210,6 +208,29 @@ table.htab{width:100%;border-collapse:collapse;font-size:13.5px}
 @keyframes tdot{0%,60%,100%{opacity:.25;transform:translateY(0)}30%{opacity:1;transform:translateY(-2px)}}
 @media(prefers-reduced-motion:reduce){.swords{animation:none}.tdots i{animation:none;opacity:.75}}
 
+
+/* карты судьбы */
+.fatewrap{position:relative;overflow:hidden;text-align:center;border-color:#54472e;box-shadow:0 0 22px rgba(216,184,120,.07)}
+.fate-glow{position:absolute;inset:-30%;background:radial-gradient(ellipse at 50% 30%,rgba(220,170,88,.18),rgba(220,170,88,.05) 40%,transparent 66%);pointer-events:none;animation:fateGlow 4.6s ease-in-out infinite}
+@keyframes fateGlow{0%,100%{opacity:.5}37%{opacity:.9}52%{opacity:.62}78%{opacity:.95}}
+.faterow{display:flex;justify-content:center;gap:16px;margin:16px 0 2px;position:relative;z-index:1}
+.fatepos{perspective:420px}
+.fatepos.t1{transform:rotate(-2.5deg)}
+.fatepos.t2{transform:rotate(1.5deg) translateY(2px)}
+.fatepos.t3{transform:rotate(2.5deg) translateY(-1px)}
+.fatecard{position:relative;width:88px;height:128px;border-radius:5px;cursor:pointer;background:linear-gradient(#2b2620,#191512);border:1px solid #6b5a3a;box-shadow:0 4px 12px rgba(0,0,0,.6),inset 0 0 14px rgba(0,0,0,.65);animation:fateTremble 3.2s ease-in-out infinite}
+.t2 .fatecard{animation-delay:-1.3s;animation-duration:4s}
+.t3 .fatecard{animation-delay:-2.3s;animation-duration:2.8s}
+.fatecard:hover{animation-play-state:paused;border-color:#a68d55;box-shadow:0 4px 16px rgba(216,184,120,.28),inset 0 0 14px rgba(0,0,0,.65)}
+.fatein{position:absolute;inset:5px;border:1px solid #7d6a42;border-radius:3px;display:flex;align-items:center;justify-content:center;color:#a68d55;font-size:12px;letter-spacing:3px;box-shadow:inset 0 0 18px rgba(0,0,0,.7)}
+.fatehint{position:absolute;bottom:5px;left:0;right:0;font-size:9px;letter-spacing:1px;color:#d8b878;opacity:0;transition:opacity .25s}
+.fatecard:hover .fatehint{opacity:1}
+@keyframes fateTremble{0%,100%{transform:rotate(0deg)}28%{transform:rotate(.6deg) translateY(-.6px)}56%{transform:rotate(-.5deg) translateY(.4px)}82%{transform:rotate(.3deg)}}
+.fatecard.fate-flip{animation:fateFlip .7s ease-in forwards;pointer-events:none}
+.fatecard.fate-dim{opacity:.18;transition:opacity .55s;pointer-events:none;animation:none}
+@keyframes fateFlip{to{transform:rotateY(84deg) scale(1.06);opacity:0}}
+.fatequote{margin:8px auto 0;max-width:340px;font-size:12px;color:#8fa0b3;font-style:italic}
+@media (prefers-reduced-motion:reduce){.fate-glow,.fatecard{animation:none!important}}
 </style>
 
 </head>
@@ -343,7 +364,7 @@ table.htab{width:100%;border-collapse:collapse;font-size:13.5px}
         <ul>
           <li><b>Прогресс сохраняется сам</b> в памяти браузера после каждого боя. Сброс — кнопкой на экране персонажа (подтверждается дважды). Перенести прогресс на другое устройство можно кодом сохранения — вкладка <span class="hl">Сохранение</span> здесь же.</li>
           <li>Вне боя здоровье восстанавливается само: <b>2 HP каждые 5 секунд</b>. Быстрее — медитация в таверне.</li>
-          <li>Экраны сверху: <span class="hl">ПЕРСОНАЖ</span> — статы и очки, <span class="hl">СЮЖЕТ</span> — бои с тварями по волнам, <span class="hl">АРЕНА</span> — кольцо дуэлей 1×1 (с 30-го уровня), <span class="hl">ТАВЕРНА</span> — медитация, зелья и бестиарий, <span class="hl">ЛАВКА</span> — снаряжение.</li>
+          <li>Экраны сверху: <span class="hl">ПЕРСОНАЖ</span> — статы и очки, <span class="hl">СЮЖЕТ</span> — бои с тварями по волнам, <span class="hl">АРЕНА</span> — кольцо дуэлей 1×1 (с 30-го уровня), <span class="hl">ТАВЕРНА</span> — медитация и зелья, <span class="hl">ЛАВКА</span> — снаряжение.</li>
         </ul>
       </div>
 
@@ -351,8 +372,9 @@ table.htab{width:100%;border-collapse:collapse;font-size:13.5px}
         <div class="hsec">Характеристики</div>
         <ul>
           <li><b>Сила</b> — урон меча: Сила × 2 (плюс прибавка за уровень). Для ведьмака это главный стат.</li>
-          <li><b>Ловкость</b> — шанс уклонения (+1.75% за очко) и шанс крита (+1.5% за очко).</li>
+          <li><b>Ловкость</b> — шанс уклонения (+1.75% за очко). База уклонения: у ведьмаков 10%, у чародеек ровно 2% — у чародеек её растят только вложенные в Ловкость очки.</li>
           <li><b>Интуиция</b> — шанс крита (+1% за очко). Для чародеек это главный стат: +2 к обычной атаке за очко и сила всех умений.</li>
+          <li>Шанс крита: базовые <b>5%</b> есть у каждого героя, плюс прибавки от Интуиции — уже с 1-го уровня он не нулевой.</li>
           <li><b>Выносливость</b> — +10 здоровья за очко.</li>
           <li>Максимум HP = 40 + Выносливость × 10 + 6 × (уровень − 1).</li>
         </ul>
@@ -371,8 +393,8 @@ table.htab{width:100%;border-collapse:collapse;font-size:13.5px}
       <div class="card hcard" id="h-lvl">
         <div class="hsec">Прокачка</div>
         <ul>
-          <li>Опыт ✨ за врага = награда × 1.8. До следующего уровня нужно <b>60 × текущий уровень</b> очков.</li>
-          <li>За каждый новый уровень: <b>3 очка характеристик</b> и полное лечение. Распределяй кнопками «+» на экране персонажа.</li>
+          <li>Опыт ✨ за врага = награда × 5.6. До следующего уровня нужно <b>60 × текущий уровень</b> очков.</li>
+          <li>За каждый новый уровень: <b>2 очка характеристик</b> и полное лечение. Распределяй кнопками «+» на экране персонажа.</li>
           <li>С уровнем сами растут здоровье и урон (в формулах есть прибавка «+ уровень»).</li>
           <li>Ошибся в прокачке? На экране персонажа есть <b>переточка</b>: за <span class="krona"><span class="tcoin" style="margin:0 .28em 0 0"><span class="tcoin-face"></span></span>1000</span> крон все вложенные очки вернутся свободными, статы откатятся до врождённых — распределяй заново в любой момент.</li>
         </ul>
@@ -389,14 +411,14 @@ table.htab{width:100%;border-collapse:collapse;font-size:13.5px}
           <li>У ведьмаков над кнопкой удара — панель знаков: Квен (щит), Игни, Аард. Знак тратит ход и имеет свою перезарядку; против твари, слабой к знаку, он бьёт в 1.5 раза сильнее. Подробнее — <a href="#" class="hl" onclick="helpGo('h-signs');return false">в разделе «Знаки»</a>.</li>
           <li>Порядок защиты от удара врага: сначала магический барьер (у чародеек), затем уклонение, затем закрытая зона (до четверти урона), затем щит Квена (полное погашение), и только потом броня (минус броня, минимум 1).</li>
           <li>Враг каждый ход выбирает зоны заново — читать его нельзя, это лотерея.</li>
-          <li><b>Поражение не смертельно</b>: ведьмак отлежался, остаётся 50% HP, волна сохраняется.</li>
+          <li><b>Поражение не смертельно</b>: ведьмак отлежался, остаётся 50% HP, волна сохраняется, а за поражение дают утешение — +10 крон и +5 опыта ✨.</li>
           <li><b>Победа</b>: кроны и опыт ✨, лечение на 15% максимума HP, волна +1.</li>
         </ul>
       </div>
 
       <div class="card hcard" id="h-pot">
         <div class="hsec">Зелья</div>
-        <p>Все зелья пьются прямо в фазе выбора и <b>ход не тратят</b> — можно выпить несколько подряд: Глоток, Квен, Гром и только потом удар. Активные эффекты висят плашками возле героя («Гром: 2», «Луна: 3», «Кровь: 2») — счётчик падает каждый ход. Покупаются в таверне.</p>
+        <p>Все зелья пьются прямо в фазе выбора и <b>ход не тратят</b> — можно выпить несколько подряд: Глоток, Гром — и только потом удар. Квен при этом знак: его ставят, а не пьют. Активные эффекты висят плашками возле героя («Гром: 2», «Луна: 3», «Кровь: 2») — счётчик падает каждый ход. Покупаются в таверне.</p>
         <ul>
           <li><b>Глоток жизни</b> (25 крон) — +45% максимального здоровья сразу.</li>
           <li><b>Белый мёд</b> (30 крон) — снимает сглаз ведьмы, лёд великана и мороз Эредина, возвращает таймер хода. Нюанс: если проклятий не было, зелье всё равно тратится — не пей его на всякий случай.</li>
@@ -409,27 +431,26 @@ table.htab{width:100%;border-collapse:collapse;font-size:13.5px}
       </div>
 
       <div class="card hcard" id="h-oils">
-        <div class="hsec">Ведьмачье масло и бестиарий</div>
+        <div class="hsec">Ведьмачье масло</div>
         <p>У каждого врага есть тип: трупоеды, проклятые, инсектоиды, призраки, реликты, звери, элементали, вампиры.</p>
         <ul>
           <li><b>Ведьмачье масло</b> продаётся в Лавке за 150 крон. Одно масло на все твари: +10 к урону по чудовищам — и мечом, и умениями.</li>
           <li>Масло надевается как броня: купил — нажал «Использовать» — и оно работает само в каждом бою против чудовищ. Снять можно кнопкой «Смыть».</li>
           <li>Масло улучшается до 5 стадий: +10, +20, +30, +40 и +50 к урону. Улучшения стоят 120, 240, 360 и 480 крон.</li>
           <li>Чародейкам масла недоступны и не нужны — их магия всегда бьёт в полную силу.</li>
-          <li>Бестиарий в таверне показывает всех встреченных тварей, их типы и слабости к знакам.</li>
           <li><b>Знаки</b> работают по той же системе: против твари, слабой к нужному знаку, он бьёт в 1.5 раза сильнее, не тот знак — вполсилы. Подробнее — <a href="#" class="hl" onclick="helpGo('h-signs');return false">в разделе «Знаки»</a>.</li>
         </ul>
       </div>
 
               <div class="card hcard" id="h-signs">
           <div class="hsec">Знаки</div>
-          <p>Знаки есть только у ведьмаков — Геральта, Ламберта и Эскеля; чародейкам они не положены. Панель из трёх знаков появляется над кнопкой удара. Знак <b>тратит ход</b>, у каждого своя перезарядка — отдельная от умения. Сила знака не растёт от прокачки напрямую.</p>
+          <p>Знаки есть только у ведьмаков — Геральта, Весемира, Ламберта и Эскеля (у Весемира они бьют больнее всех); чародейкам они не положены. Панель из трёх знаков появляется над кнопкой удара. Знак <b>тратит ход</b>, у каждого своя перезарядка — отдельная от умения. Сила Игни и Аарда растёт от Интуиции — вкладывай в неё очки.</p>
           <ul>
             <li><b>Квен</b> (откат 3 хода) — щит: следующий удар врага гасится <b>целиком</b>, включая «насквозь»-рывки грифона и Имлериха.</li>
-            <li><b>Игни</b> (откат 2 хода) — огненный урон. Против твари, слабой к огню, бьёт в 1.5 раза сильнее и <b>поджигает</b> на 2 хода.</li>
-            <li><b>Аард</b> (откат 2 хода) — волна силы. Против твари, слабой к Аарду, <b>«ломает»</b> её: следующие два удара меча проходят в 1.5 раза сильнее. Сколько усиленных ударов осталось — показывает красная плашка «Аард ×1.5» у аватара.</li>
-            <li><b>Не тот знак</b> — урон вполсилы и без эффектов; игра напомнит свериться с бестиарием.</li>
-            <li><b>Слабость твари</b> видна плашкой над врагом в бою (после первой встречи) и в бестиарии. Правильный знак — сильный урон и «слом» на меч, неправильный — вполсилы.</li>
+            <li><b>Игни</b> (откат 2 хода) — огненный урон <b>4 + Интуиция × 1.5</b>. Против твари, слабой к Игни, бьёт в 1.5 раза сильнее, плюс масло, и <b>поджигает</b> на 2 хода.</li>
+            <li><b>Аард</b> (откат 2 хода) — волна силы: наносит урон <b>3 + Интуиция × 1.2</b>. Против твари, слабой к Аарду, бьёт в 1.5 раза сильнее, не тот знак — вполсилы. Гром усиливает его, как и другие знаки.</li>
+            <li><b>Не тот знак</b> — урон вполсилы и без эффектов; игра напомнит слабость врага.</li>
+            <li><b>Слабость твари</b> видна плашкой над врагом в бою (после первой встречи). Правильный знак — сильный урон, неправильный — вполсилы.</li>
             <li><b>Гром</b> усиливает знаки, как и умения. Лёд великана глушит знаки. <b>Рыжий филиин</b> сбрасывает перезарядку умения и всех знаков.</li>
           </ul>
           <p>Слабости боссов: Гигантский грифон и Имлерих — <b>Аард</b>; Ведьма из Кривоухова, Ледяной великан и Эредин — <b>Игни</b>. Слабость босса показана на экране «Арена» под описанием его способности.</p>
@@ -456,10 +477,10 @@ table.htab{width:100%;border-collapse:collapse;font-size:13.5px}
         <div class="hsec">Арена: кольцо дуэлей</div>
         <p>Кольцо дуэлей — сталь один на один против живых бойцов, а не чудовищ. Открывается на <b>30-м уровне</b>: до этого на вкладке АРЕНА только заглушка.</p>
         <ul>
-          <li><b>Как биться:</b> выбери ставку — 50, 100, 250 или 500 крон — и нажми «Биться». Соперник подберётся сам: бойцы от 30-го до 45-го уровня, всегда не ниже твоего. Если ты выше 45-го, соперники подкачиваются: +8% к здоровью и урону за каждый уровень сверху.</li>
+          <li><b>Как биться:</b> выбери ставку — 50, 100, 250 или 500 крон — и нажми «Выйти на кону». Выпадут три карты судьбы: переверни одну — под ней соперник, и отступить уже нельзя, кон сгорит. Соперник выпадает случайно — любой из бойцов Кольца. Если ты выше 45-го, соперники подкачиваются: +8% к здоровью и урону за каждый уровень сверху.</li>
           <li><b>Ставка:</b> победа удваивает кон (плюс опыт и +15% здоровья), поражение или отступление с кона — ставка уходит сопернику. Счёт побед виден вверху вкладки.</li>
-          <li><b>Правила боя те же</b>, что на сюжете: зоны атаки и защиты, 60 секунд на ход, удар в голову ×1.25. Но люди — не чудовища: <b>масло не действует</b>, зато знаки и зелья в цене.</li>
-          <li><b>Аард в дуэли</b> работает иначе: сбивает стойку соперника — твой следующий удар мечом усилен ×1.5 (плашка «Аард ×1.5» у аватара).</li>
+          <li><b>Правила боя те же</b>, что на сюжете: зоны атаки и защиты, 60 секунд на ход, удар в голову ×1.25. Но люди — не чудовища: <b>масло не действует</b>, зато знаки и зелья в цене. Квен в кольце ставится <b>раз за бой</b> и ход не тратит: щит встал — бей тем же ходом. Следующий удар соперника щит гасит целиком, включая «насквозь»-удары Хальварда и Двурогого Жана; если зона уже смягчила удар — щит не тратится. Контратаки (Сесиль, выпад Эгеля) щит не расходуют — он ждёт основной удар. Рыжий филиин Квен не возвращает. Игни и Аард по-прежнему могут погаснуть о барьер чародея-отступника.</li>
+          <li><b>Аард в дуэли</b> — волна силы на полную: урон 3 + Интуиция × 1.2 за каст, бьёт напрямую, минуя зоны соперника.</li>
           <li>После поражения здоровье падает до половины — перед следующей дуэлью отлежись или медитируй в таверне.</li>
           <li>У каждого бойца свой трюк — способность видна перед боем:</li>
         </ul>
@@ -483,7 +504,7 @@ table.htab{width:100%;border-collapse:collapse;font-size:13.5px}
         <p>Трисс и Йеннифэр играют иначе, чем ведьмаки: слабый меч, но вся сила — в интуиции.</p>
         <ul>
           <li><b>Атака</b> = Сила × 2 + Интуиция × 2 + уровень + бонус посоха. Качай интуицию прежде всего.</li>
-          <li><b>Магический барьер</b> поглощает часть урона врага до всего остального: <span class="hl">20% базово</span> + снаряжение (Мантия Аретузы +5%, Амулет Пустоты +10%, множитель качества) + умение «Постижение барьера» (+5% за ранг, 4 ранга: 120 → 240 → 360 → 480 крон). Потолок — <b>90%</b>. На полной прокачке — до 64%.</li>
+          <li><b>Магический барьер</b> поглощает часть урона врага до всего остального: <span class="hl">20% базово</span> + снаряжение (Мантия Аретузы +5%, Амулет Пустоты +10%, множитель качества) + умение «Постижение барьера» (+5% за ранг, 4 ранга: 120 → 240 → 360 → 480 крон). Потолок — <b>90%</b> (столько же — максимум уклонения и шанса крита: выше 90% они не растут). На полной прокачке — до 66%.</li>
           <li>Текущий процент барьера виден на экране персонажа и в лавке, а в бою каждый сработавший барьер пишется в чате боя.</li>
           <li>Доспехи школ чародейкам не положены — только магическое снаряжение (и наоборот).</li>
         </ul>
@@ -497,16 +518,16 @@ table.htab{width:100%;border-collapse:collapse;font-size:13.5px}
           <tr><td>Школа Волка</td><td>120</td><td>6</td><td>+1 ко всем статам</td></tr>
           <tr><td>Школа Змеи</td><td>150</td><td>7</td><td>+2 Инт, +1 Вын</td></tr>
           <tr><td>Школа Грифона</td><td>180</td><td>8</td><td>+2 Инт, +2 Вын</td></tr>
-          <tr><td>Школа Медведя</td><td>220</td><td>12</td><td>+2 Сил, +2 Вын, −1 Ловк (танк)</td></tr>
-          <tr><td>Школа Кота</td><td>260</td><td>5</td><td>+3 Ловк, +1 Инт, +5% крита за уровень качества</td></tr>
+          <tr><td>Школа Медведя</td><td>260</td><td>12</td><td>+2 Сил, +2 Вын, −1 Ловк (танк)</td></tr>
+          <tr><td>Школа Кота</td><td>260</td><td>5</td><td>+3 Ловк, +1 Инт, крит: +5% × (уровень качества + 1)</td></tr>
         </table>
         <table class="htab" style="margin-top:10px">
           <tr><th>Для чародеек</th><th>Цена</th><th>Защита</th><th>Бонусы</th></tr>
-          <tr><td>Мантия Аретузы</td><td>140</td><td>6</td><td>+2 Инт, +1 Вын, +5% к барьеру</td></tr>
-          <tr><td>Фокус-посох</td><td>180</td><td>2</td><td>+3 Инт, +4 к атаке</td></tr>
-          <tr><td>Амулет Пустоты</td><td>220</td><td>3</td><td>+2 Инт, +1 Ловк, +10% к барьеру</td></tr>
+          <tr><td>Мантия Аретузы</td><td>210</td><td>6</td><td>+2 Инт, +1 Вын, +5% к барьеру</td></tr>
+          <tr><td>Фокус-посох</td><td>270</td><td>2</td><td>+3 Инт, +4 к атаке</td></tr>
+          <tr><td>Амулет Пустоты</td><td>330</td><td>3</td><td>+2 Инт, +1 Ловк, +10% к барьеру</td></tr>
         </table>
-        <p style="margin-top:8px"><b>Качество</b>: Хлам (×0.5) → Потрёпанный (×0.8) → Крепкий (×1.2) → Отличный (×1.7) → Легендарный (×2.4). Защита умножается на этот множитель, стат-бонусы — на (1 + 0.4 × уровень). Улучшение стоит <b>цена × следующий уровень × 0.8</b>.</p>
+        <p style="margin-top:8px"><b>Качество</b>: Хлам (×0.5) → Потрёпанный (×0.8) → Крепкий (×1.2) → Отличный (×1.7) → Легендарный (×2.4). Защита умножается на этот множитель, стат-бонусы — на (1 + 0.4 × уровень). У Школы Кота свой счёт: её бонус крита — 5% × (уровень качества + 1), то есть от +5% у Хлама до +25% у Легендарного. Улучшение стоит <b>цена × следующий уровень × 0.8</b>.</p>
       </div>
 
       <div class="card hcard" id="h-tav">
@@ -514,9 +535,8 @@ table.htab{width:100%;border-collapse:collapse;font-size:13.5px}
         <ul>
           <li><b>Медитация</b> — 20 крон, полное здоровье.</li>
           <li><b>Зелья</b> — от 25 крон: лечение, усиление удара, гашение урона, отражение боли, снятие проклятий боссов и мгновенная перезарядка умения. <a href="#" class="hl" onclick="helpGo('h-pot');return false">Подробнее — в разделе «Зелья»</a>.</li>
-          <li><b>Ведьмачье масло</b> — за 150 крон, надевается как броня и улучшается до +50 к урону по чудовищам.</li>
-          <li><b>Бестиарий</b> — счётчик встреченных тварей и их типы.</li>
-        </ul>
+          <li>Масло продаётся в Лавке за 150 крон — надевается как броня и улучшается до +50 к урону по чудовищам. <a href="#" class="hl" onclick="helpGo('h-oils');return false">Подробнее — в разделе «Масла»</a>.</li>
+          </ul>
       </div>
 
       <div class="card hcard" id="h-fin">
@@ -528,15 +548,15 @@ table.htab{width:100%;border-collapse:collapse;font-size:13.5px}
         </ul>
         <table class="htab">
           <tr><th>Титул</th><th>За что дают</th></tr>
-          <tr><td>Рыцарь Гвинблейда</td><td>Мастер без ран: не меньше 40% побед без единой царапины и не больше 0.8 зелья за бой</td></tr>
+          <tr><td>Рыцарь Гвинблейда</td><td>Мастер без ран: не меньше 40% побед без единой царапины и не больше 0.8 зелья за сюжетный бой</td></tr>
           <tr><td>Тень Охоты</td><td>Не меньше 40% побед без единой царапины</td></tr>
-          <tr><td>Глоток жизни</td><td>Зельевар: в среднем от 1.4 зелья за бой</td></tr>
-          <tr><td>Ярость Аэдирна</td><td>Сдержанный боец: в среднем до 0.6 зелья за бой</td></tr>
+          <tr><td>Глоток жизни</td><td>Зельевар: в среднем от 1.4 зелья за сюжетный бой</td></tr>
+          <tr><td>Ярость Аэдирна</td><td>Сдержанный боец: в среднем до 0.6 зелья за сюжетный бой</td></tr>
           <tr><td>Гость из Скеллиге</td><td>Золотая середина — ни безрассудства, ни страха</td></tr>
         </table>
         <ul style="margin-top:8px">
           <li>Титул сохраняется в рекордах навсегда: чтобы примерить другой, пройди Охоту заново другим стилем.</li>
-          <li>После эпилога путь заканчивается: бой заблокирован, а финал предлагает «Закрыть» или «Начать заново» с сохранением последнего титула.</li>
+          <li>После эпилога сюжет заканчивается: волны больше не открываются, но арена остаётся открытой — кольцо дуэлей продолжает работать. Эпилог можно перечитать на вкладке «Сюжет», а финал предлагает «В арену» или «Начать заново» с сохранением последнего титула.</li>
         </ul>
       </div>
 
@@ -561,9 +581,9 @@ table.htab{width:100%;border-collapse:collapse;font-size:13.5px}
           <li>Держи запас Белого мёда к боссам: он снимает сглаз ведьмы, лёд великана и мороз Эредина.</li>
           
           <li>Чередуй зоны: враг меняет выбор каждый ход, а удар в голову — самый дорогой (×1.25).</li>
-          <li>Чародейке на прокачке барьера: мантия + амулет + четыре ранга «Постижения барьера» дают до 64% поглощения — это её броня.</li>
+          <li>Чародейке на прокачке барьера: лучшее магическое снаряжение + четыре ранга «Постижения барьера» дают до 66% поглощения — это её броня.</li>
           <li>Экономь на улучшении: легендарный уровень стоит четырёх улучшений, но умножает и защиту, и бонусы статов.</li>
-          <li>Знак — тоже урон: против слабой к нему твари Игни или Аард бьёт в 1.5 раза сильнее, а Аард ещё и ломает врага — следующие два удара меча усилены.</li>
+          <li>Знак — тоже урон: против слабой к нему твари Игни или Аард бьёт в 1.5 раза сильнее. Оба знака качаются от Интуиции.</li>
         </ul>
       </div>
 
@@ -701,22 +721,16 @@ function sLose(){
 
 /* ============ ДАННЫЕ ============ */
 var HEROES={
- geralt:{name:"Геральт",title:"Белый Волк",hair:"#e8e8ee",skin:"#d8a878",eyes:"#d8a03a",armor:"#2a2a30",trim:"#8a8a92",base:{str:5,agi:4,int:3,end:4},role:"Универсал",desc:"Ветеран, у которого всё в равновесии",
-  lore:"Самый известный охотник на монстров Севера, ветеран Кайр-Морхена. Крепкое здоровье, честный удар и все три знака под рукой: Игни выжигает нежить и органику, Аард валит летающих и каменных тварей, Квен держит щит против рывков боссов. Отдельной слабости нет — но и верной ставки тоже: знак выбираешь под каждую тварь, сверяясь с бестиарием. Самый простой старт."},
+ geralt:{name:"Геральт",title:"Белый Волк",hair:"#e8e8ee",skin:"#d8a878",eyes:"#d8a03a",armor:"#2a2a30",trim:"#8a8a92",base:{str:5,agi:4,int:3,end:4},edge:{hp:5,atk:1,crit:1,dodge:1},role:"Универсал",desc:"Легенда, у которой нет слабых мест"},
  yennefer:{name:"Йеннифэр",title:"Из Венгерберга",hair:"#1a1a1e",skin:"#e8c0a0",eyes:"#8a4fc9",armor:"#1e1e2a",trim:"#4a4a6a",
-   skill:{name:"Молния",cd:4,kind:"lightning"},base:{str:2,agi:3,int:7,end:3},role:"Молния",desc:"Молния, что пробивает блок",
-   lore:"Чародейка из Венгерберга с фиалковыми глазами и тяжёлым характером. Молния (откат 4 х.) — самый мощный удар на арене и единственный, что проходит сквозь любой блок врага. Знаков нет, зато интуиция выше всех: каждый удар и поджог бьют больнее, чем у Трисс. Копи терпение между откатами — тварь не переживёт Молнию."
+   skill:{name:"Молния",cd:4,kind:"lightning"},base:{str:2,agi:3,int:7,end:3},role:"Молния",desc:"Чародейка, чья магия пробивает блок"
   },
-lambert:{name:"Ламберт",title:"Вихрь школы Волка",hair:"#2e2620",skin:"#d8a878",eyes:"#3a6a3a",armor:"#3d4a5a",trim:"#6a7484",base:{str:4,agi:5,int:3,end:3},role:"Дуэлянт",desc:"Ловкий дуэлянт школы Волка",
-  lore:"Самый едкий на язык и, по его собственному мнению, лучший фехтовальщик школы. Максимальная ловкость: чаще всех уходит от удара и чаще попадает по уязвимому месту — уклонение и крит у него выше всех ведьмаков. Здоровья меньше, чем у Эскеля, поэтому стиль — не получать: уклоняйся, держи Квен наготове перед рывками тварей и добивай Игни. Хрупкий, но опасный — если не зевать."},
- eskel:{name:"Эскель",title:"Крепость школы Волка",hair:"#2a2018",skin:"#cf9a68",eyes:"#5a4a8a",armor:"#4a4a30",trim:"#6a6a48",base:{str:6,agi:3,int:3,end:5},role:"Крепость",desc:"Крепкий боец с тяжёлым мечом",
-  lore:"Глыба школы Волка: спокойный, тяжёлый и неумолимый. Самое крепкое здоровье на арене и самые сильные удары мечом среди ведьмаков. Уклонение скромное — Эскель не отпрыгивает, а держит и отвечает. Стиль терпеливый: Аардом раскачивай каменных и элементалей, Игни выжигай органику — враг ляжет раньше, чем ты."},
+lambert:{name:"Ламберт",title:"Вихрь школы Волка",hair:"#2e2620",skin:"#d8a878",eyes:"#3a6a3a",armor:"#3d4a5a",trim:"#6a7484",base:{str:4,agi:5,int:3,end:3},role:"Дуэлянт",desc:"Ловкий дуэлянт школы Волка"},
+ eskel:{name:"Эскель",title:"Крепость школы Волка",hair:"#2a2018",skin:"#cf9a68",eyes:"#5a4a8a",armor:"#4a4a30",trim:"#6a6a48",base:{str:6,agi:3,int:3,end:5},role:"Крепость",desc:"Крепкий боец с тяжёлым мечом"},
  triss:{name:"Трисс",title:"Чародейка Меригольд",hair:"#b04a28",skin:"#e0b088",eyes:"#3a8a4a",armor:"#8a2a3a",trim:"#c9a24a",
-   skill:{name:"Пирокинез",cd:3,kind:"burn"},base:{str:2,agi:4,int:6,end:3},role:"Огонь",desc:"Огонь, что добивает сам",
-   lore:"Одна из сильнейших чародеек Севера и специалист по живому пламени. Пирокинез (откат 3 х.) бьёт огнём и поджигает врага — горение сжирает его ещё два хода после удара. Знаков нет: вместо них огонь, приличный меч и почти лучший шанс крита. Держи дистанцию и не подпускай тварь вплотную — здоровья у чародеек немного."},
+   skill:{name:"Пирокинез",cd:3,kind:"burn"},base:{str:2,agi:4,int:6,end:3},edge:{crit:3},role:"Огонь",desc:"Её пламя жжёт даже уцелевших"},
  vesemir:{name:"Весемир",title:"Старый Волк Каэр Морхена",hair:"#b8b8c0",skin:"#d8a878",eyes:"#5a6a4a",armor:"#4a4636",trim:"#8a8464",
-   base:{str:4,agi:4,int:4,end:3},role:"Наставник",desc:"Меч старого Волка не ржавеет",
-   lore:"Старейший ведьмак школы Волка и наставник Геральта из Ривии — именно он в Каэр Морхене поставил будущему Белому Волку руку меча, а тем же ремеслом выучил Эскеля и Ламберта. В молодости слыл лучшим фехтовальщиком школы, и меч старого Волка до сих пор не ржавеет. Бьёт как все ведьмаки: Квен, Игни и Аард, причём Интуиция 4 делает его знаки ощутимо больнее, чем у Геральта. Здоровья чуть меньше — годы дают о себе знать, зато у старого Волка тактика на три хода вперёд."}
+   base:{str:4,agi:4,int:4,end:3},role:"Наставник",desc:"Меч старого Волка не ржавеет"}
 };
 var ENEMIES={
  ghoul:{name:"Гуль",hp:44,dmg:6,k:13},
@@ -783,7 +797,8 @@ var ETYPE={ghoul:"necro",drowner:"necro",nekker:"curse",kikimora:"insect",griffi
  ggriffin:"beast",crones:"relic",icegiant:"relic",imlerith:"curse",eredin:"curse"};
 var SWAK={ghoul:"igni",drowner:"igni",nekker:"igni",kikimora:"igni",griffin:"aard",harpy:"aard",ekimmara:"igni",alghoul:"igni",kikimora2:"igni",noonwraith:"igni",nightwraith:"igni",forktail:"igni",leshy:"igni",basilisk:"igni",gargoyle:"aard",golem:"aard",chort:"aard",barghest:"igni",troll:"igni",katakan:"igni",icetroll:"igni",ifrit:"aard",vampire:"igni",djinn:"aard",ggriffin:"aard",crones:"igni",icegiant:"igni",imlerith:"aard",eredin:"igni"};
 var SIGN_INFO={quen:{name:"Квен",cd:3},igni:{name:"Игни",cd:2},aard:{name:"Аард",cd:2}};
-var SIGN_SVG={quen:'<svg width="18" height="18" viewBox="0 0 24 24" style="vertical-align:-4px"><path d="M12 2.3 L20 5.3 V11 C20 16.6 16.5 20.6 12 22 C7.5 20.6 4 16.6 4 11 V5.3 Z" fill="none" stroke="#ffc457" stroke-width="1.8" stroke-linejoin="round"/><path d="M12 6.8 L15.6 9.2 V13.6 L12 16.4 L8.4 13.6 V9.2 Z" fill="#e07a10"/></svg>',igni:'<svg width="18" height="18" viewBox="0 0 24 24" style="vertical-align:-4px"><path d="M12 2.5 C15.5 7 18.5 9 18.5 13.5 a6.5 6.5 0 1 1 -13 0 C5.5 10 9 7 12 2.5 Z" fill="none" stroke="#ff5a1f" stroke-width="1.8"/><path d="M12 11 C13.5 13 14.5 14 14.5 15.8 a2.5 2.5 0 1 1 -5 0 C9.5 14 10.8 13 12 11 Z" fill="#ffe14d"/></svg>',aard:'<svg width="18" height="18" viewBox="0 0 24 24" style="vertical-align:-4px"><path d="M12 3 a9 9 0 0 1 9 9" stroke="#47a5e8" stroke-width="2.2" fill="none" stroke-linecap="round"/><path d="M12 7 a5 5 0 0 1 5 5" stroke="#47a5e8" stroke-width="2.2" fill="none" stroke-linecap="round"/><circle cx="12" cy="12" r="2.2" fill="#47a5e8"/></svg>'};
+function signCdChips(cds){var t="";["quen","igni","aard"].forEach(function(k){if((cds[k]||0)>0)t+='<span class="chip">Откат '+SIGN_INFO[k].name+': '+cds[k]+'</span>'});return t}
+var SIGN_SVG={quen:'<svg width="18" height="18" viewBox="0 0 24 24" style="vertical-align:-4px"><path d="M12 2.3 L20 5.3 V11 C20 16.6 16.5 20.6 12 22 C7.5 20.6 4 16.6 4 11 V5.3 Z" fill="none" stroke="#ffc457" stroke-width="1.8" stroke-linejoin="round"/><path d="M12 6.8 L15.6 9.2 V13.6 L12 16.4 L8.4 13.6 V9.2 Z" fill="#e07a10"/></svg>',igni:'<svg width="18" height="18" viewBox="0 0 24 24" style="vertical-align:-4px"><path d="M12 2.5 C15.5 7 18.5 9 18.5 13.5 a6.5 6.5 0 1 1 -13 0 C5.5 10 9 7 12 2.5 Z" fill="none" stroke="#ff5a1f" stroke-width="1.8"/><path d="M12 11 C13.5 13 14.5 14 14.5 15.8 a2.5 2.5 0 1 1 -5 0 C9.5 14 10.8 13 12 11 Z" fill="#ffe14d"/></svg>',aard:'<svg width="18" height="18" viewBox="0 0 24 24" style="vertical-align:-4px"><g stroke="#47a5e8" stroke-width="1.7" stroke-linecap="round" opacity=".85"><path d="M12 8.6 V2.5"/><path d="M12 15.4 V21.5"/><path d="M8.6 12 H2.5"/><path d="M15.4 12 H21.5"/><path d="M9.8 9.8 L5.5 5.5"/><path d="M14.2 14.2 L18.5 18.5"/><path d="M9.8 14.2 L5.5 18.5"/><path d="M14.2 9.8 L18.5 5.5"/></g><circle cx="12" cy="12" r="2.6" fill="#47a5e8"/></svg>'};
 var POOLS=[
  ["ghoul","drowner","nekker","kikimora"],
  ["griffin","harpy","ekimmara","alghoul","kikimora2"],
@@ -803,13 +818,13 @@ var ARMORS={
  wolf:{name:"Комплект Школы Волка",price:120,def:6,color:"#8a8f98",bonus:{str:1,agi:1,int:1,end:1},crit:0},
  viper:{name:"Комплект Школы Змеи",price:150,def:7,color:"#4a7a4f",bonus:{int:2,end:1},crit:0},
  griffin:{name:"Комплект Школы Грифона",price:180,def:8,color:"#c9a24a",bonus:{int:2,end:2},crit:0},
- bear:{name:"Комплект Школы Медведя",price:220,def:12,color:"#8a5a30",bonus:{str:2,end:2,agi:-1},crit:0},
+ bear:{name:"Комплект Школы Медведя",price:260,def:12,color:"#8a5a30",bonus:{str:2,end:2,agi:-1},crit:0},
  cat:{name:"Комплект Школы Кота",price:260,def:5,color:"#3a6fa8",bonus:{agi:3,int:1},crit:5}
 };
 var MAGEGEARS={
- robe:{name:"Мантия Аретузы",price:140,def:6,color:"#7a4a9a",bonus:{int:2,end:1},crit:0,atk:0,bar:5},
- focus:{name:"Фокус-посох",price:180,def:2,color:"#3a8a8a",bonus:{int:3},crit:0,atk:4,bar:0},
- amulet:{name:"Амулет Пустоты",price:220,def:3,color:"#a84a7a",bonus:{int:2,agi:1},crit:0,atk:0,bar:10}
+ robe:{name:"Мантия Аретузы",price:210,def:6,color:"#7a4a9a",bonus:{int:2,end:1},crit:0,atk:0,bar:5},
+ focus:{name:"Фокус-посох",price:270,def:2,color:"#3a8a8a",bonus:{int:3},crit:0,atk:4,bar:0},
+ amulet:{name:"Амулет Пустоты",price:330,def:3,color:"#a84a7a",bonus:{int:2,agi:1},crit:0,atk:0,bar:10}
 };
 function gearObj(id){return ARMORS[id]||MAGEGEARS[id]}
 function gearAtk(){if(!S.armor)return 0;var g=MAGEGEARS[S.armor.school];return g?Math.round(g.atk*(1+0.4*S.armor.tier)):0}
@@ -848,15 +863,16 @@ function rnd(n){return Math.floor(Math.random()*n)}
 function kron(v){return '<span class="krona"><span class="tcoin" style="margin:0 .28em 0 0"><span class="tcoin-face"></span></span>'+v+"</span>"}
 
 function aStat(k){var v=S[k];if(S.armor){var a=gearObj(S.armor.school);if(a.bonus[k])v+=Math.round(a.bonus[k]*(1+0.4*S.armor.tier))}return v}
+function heroEdge(k){if(!S||!S.hero)return 0;var h=HEROES[S.hero];return h&&h.edge?(h.edge[k]||0):0}
 function isMage(){return S.hero==="triss"||S.hero==="yennefer"}
-function maxHp(){return 40+aStat("end")*10+(S.lvl-1)*6}
-function atk(){return aStat("str")*2+(isMage()?Math.round(aStat("int")*2)+gearAtk():0)+S.lvl}
-function dodgeC(){return Math.min(90,10+Math.round(aStat("agi")*1.75))}
-function critC(){var c=5+aStat("int")+Math.round(aStat("agi")*1.5);if(S.armor&&gearObj(S.armor.school).crit)c+=gearObj(S.armor.school).crit*(S.armor.tier+1);return Math.min(90,c)}
+function maxHp(){return 40+aStat("end")*10+heroEdge("hp")+(S.lvl-1)*6}
+function atk(){return aStat("str")*2+(isMage()?Math.round(aStat("int")*2)+gearAtk():0)+S.lvl+heroEdge("atk")}
+function dodgeC(){if(isMage())return Math.min(90,2+Math.round(Math.max(0,aStat("agi")-HEROES[S.hero].base.agi)*1.75));return Math.min(90,10+Math.round(aStat("agi")*1.75)+heroEdge("dodge"))}
+function critC(){var c=5+aStat("int")+heroEdge("crit");if(S.armor&&gearObj(S.armor.school).crit)c+=gearObj(S.armor.school).crit*(S.armor.tier+1);return Math.min(90,c)}
 function armorDef(){if(!S.armor)return 0;return Math.round(gearObj(S.armor.school).def*TIERMULT[S.armor.tier])}
 function armorBonuses(){if(!S.armor)return'';var a=gearObj(S.armor.school),mult=1+0.4*S.armor.tier,t='';Object.keys(a.bonus).forEach(function(k){var v=Math.round(a.bonus[k]*mult);t+=(t?", ":"")+STATN[k]+" "+(v>0?"+":"")+v});if(a.crit)t+=(t?", ":"")+"Крит +"+(a.crit*(S.armor.tier+1))+"%";if(a.atk)t+=(t?", ":"")+"Атака +"+Math.round(a.atk*mult);if(a.bar)t+=(t?", ":"")+"Барьер +"+Math.round(a.bar*mult)+"%";return t?"<br>Бонусы: "+t:""}
 function expNext(){return 60*S.lvl}
-function addExp(v){S.exp+=v;while(S.exp>=expNext()){S.exp-=expNext();S.lvl++;S.pts+=3;S.hp=maxHp()}save()}
+function addExp(v){S.exp+=v;while(S.exp>=expNext()){S.exp-=expNext();S.lvl++;S.pts+=2;S.hp=maxHp()}save()}
 
 /* ============ СПРАЙТЫ ============ */
 var PIX={
@@ -942,6 +958,8 @@ function runeDiv(){
 }
 function signIcon(kind){
  var s="#a8c8e4";
+ if(kind==="lightning")s="#b47af0";
+ if(kind==="burn")s="#ff5a1f";
  if(kind==="stun")return '<svg width="16" height="16" viewBox="0 0 24 24"><path d="M12 3 a9 9 0 0 1 9 9 M12 7 a5 5 0 0 1 5 5" stroke="'+s+'" stroke-width="2.2" fill="none" stroke-linecap="round"/><circle cx="12" cy="12" r="2" fill="'+s+'"/></svg>';
  if(kind==="burn")return '<svg width="16" height="16" viewBox="0 0 24 24"><path d="M12 2.5 C15.5 7 18.5 9 18.5 13.5 a6.5 6.5 0 1 1 -13 0 C5.5 10 9 7 12 2.5 Z" stroke="'+s+'" stroke-width="2" fill="none"/><path d="M12 11 C13.5 13 14.5 14 14.5 15.8 a2.5 2.5 0 1 1 -5 0 C9.5 14 10.8 13 12 11 Z" fill="'+s+'"/></svg>';
  if(kind==="shield")return '<svg width="16" height="16" viewBox="0 0 24 24"><path d="M12 2.5 L20 5.5 V11.5 Q20 18.5 12 21.5 Q4 18.5 4 11.5 V5.5 Z" stroke="'+s+'" stroke-width="2.2" fill="none"/><path d="M8 11.5 L12 15 L16 11.5" stroke="'+s+'" stroke-width="2" fill="none"/></svg>';
@@ -972,7 +990,7 @@ var TIPS=[
  "Медитация в таверне стоит 20 крон и лечит полностью. Вне боя здоровье и так тянется вверх: 2 HP каждые 5 секунд.",
  "Снаряжение открывается с 3 уровня. Качество важнее цены: легендарная вещь умножает и защиту, и бонусы статов.",
  "Правильный знак бьёт тварь в 1.5 раза сильнее, а неправильный — вполсилы. Слабость видна плашкой над врагом после первой встречи.",
- "Аард ломает врага: следующие два удара меча усилены. Против грифона и Имлериха это первый выбор.",
+ "Аард бьёт волной силы от Интуиции: против грифона и Имлериха это первый выбор.",
  "Чародейке качай интуицию и барьер: мантия Аретузы, амулет Пустоты и ранги «Постижения барьера» — её броня.",
  "Поражение не смертельно: отлежишься с половиной здоровья, волна сохранится.",
  "Кольцо дуэлей открывается на 30-м уровне. Отступишь с кона — ставка уйдёт сопернику.",
@@ -1027,17 +1045,9 @@ function renderPerson(){
  html+='<div class="stat"><span>Защита брони</span><b>'+armorDef()+'</b></div>';
  if(!isMage()&&S.oilOwned)html+='<div class="stat"><span>Масло</span><b>+'+oilBonus()+' к чудовищам</b></div>';
  html+="</div>";
- html+='<div class="card"><big>Переточка</big><div class="mut" style="margin-top:4px">Сброс характеристик: все вложенные очки вернутся свободными, статы откатятся до врождённых — распределишь заново. Доступно в любой момент, стоимость — '+kron(1000)+' крон.</div>';
- var rs=0,rb=HEROES[S.hero].base;["str","agi","int","end"].forEach(function(k){rs+=S[k]-rb[k]});
- if(rs<1)html+='<div class="mut" style="margin-top:6px">Вложенных очков нет — переточка не нужна.</div>';
- else html+='<button class="btn'+(window._respecArm?' danger':'')+'" style="margin-top:8px;width:100%" onclick="respec()">'+(window._respecArm?'ТОЧНО ПЕРЕТОЧИТЬ? НАЖМИ ЕЩЁ РАЗ':'ПЕРЕТОЧИТЬ — '+kron(1000))+'</button>'+(S.krona<1000?'<div class="mut" style="margin-top:4px">Крон пока не хватает: нужно '+kron(1000)+'.</div>':'');
+ html+='<div class="card"><big>Переточка</big>';  var rs=0,rb=HEROES[S.hero].base;["str","agi","int","end"].forEach(function(k){rs+=S[k]-rb[k]});  if(rs<1)html+='<div class="row" style="margin-top:6px;align-items:center;flex-wrap:wrap"><div class="grow"><b>Очки не вложены</b><div class="mut">Переточка не нужна. Доступна в любой момент — стоимость '+kron(1000)+' крон.</div></div></div>';  else html+='<div class="row" style="margin-top:6px;align-items:center;flex-wrap:wrap"><div class="grow"><b>Вложено очков: '+rs+'</b><div class="mut">Сброс вернёт их свободными, статы откатятся до врождённых — стоимость '+kron(1000)+' крон.</div></div><button class="btn small'+(window._respecArm?' danger':'')+'" style="flex-shrink:0" onclick="respec()">'+(window._respecArm?'ТОЧНО ПЕРЕТОЧИТЬ?':'ПЕРЕТОЧИТЬ — <span class="krona">1000</span>')+'</button></div>'+(S.krona<1000?'<div class="mut" style="margin-top:4px">Крон пока не хватает: нужно <span class="krona">1000</span> крон.</div>':'');
  html+="</div>";
- html+='<div class="card"><big>Броня</big>';
- if(S.armor){var a=gearObj(S.armor.school);
-  html+='<div class="row" style="margin-top:6px"><svg width="40" height="40" viewBox="0 0 40 40">'+(ARMORS[S.armor.school]?emblem(S.armor.school):runeGlyph("F",28))+'</svg><div class="grow"><b>'+a.name+'</b> <span class="tier">'+TIERS[S.armor.tier]+'</span>'+
-  '<div class="mut">Защита '+armorDef()+' — снижает урон врага'+armorBonuses()+'</div></div><button class="btn small" onclick="removeArmor()">СНЯТЬ</button></div>';
- } else html+='<div class="mut" style="margin-top:6px">Экипировка не надета. Загляни в Лавку — ведьмачья броня доступна с 3 уровня, как предметы для чародеек.</div>';
- html+="</div>";
+ 
  html+='<div class="card"><big>Ведьмачье масло</big>';
  if(isMage())html+='<div class="mut" style="margin-top:4px">Масла — ведьмачье ремесло: чародейке оно ни к чему, её магия и так бьёт в полную силу.</div>';
  else if(!S.oilOwned)html+='<div class="mut" style="margin-top:4px">Масла пока нет — купи его в Лавке за '+kron(OIL_PRICE)+'. Наденется на меч и будет работать само.</div>';
@@ -1061,6 +1071,7 @@ function respec(){
 function resetProgress(){
  if(!window._resetArm){window._resetArm=true;render();return}
  try{localStorage.removeItem(KEY)}catch(e){}
+ window._HAS_SAVE=false;
  S=null;B=null;selHero=null;window._resetArm=false;
  $("screen-main").style.display="none";$("screen-battle").style.display="none";
  $("screen-select").style.display="";
@@ -1078,6 +1089,15 @@ function emblem(s){
  return '<image x="3" y="3" width="34" height="34" preserveAspectRatio="xMidYMid meet" href="'+img+'"/>';
 }
 function renderArena(){
+ if(S.eredinDone){
+  var t0=S.title||"Гость из Скеллиге";
+  return '<div class="card"><big>Сюжет окончен</big>'+
+   '<div class="mut" style="margin:6px 0">Эредин повержен, Дикая Охота ушла вместе с морозом — и путь заканчивается. Волны больше не откроются, но арена ждёт: кольцо дуэлей на вкладке АРЕНА всё ещё собирает бойцов.</div>'+
+   '<div class="mut" style="margin:6px 0">Твой титул: <b>'+t0+'</b></div>'+
+   '<button class="btn gold" style="width:80%;margin:9px auto 0;display:block" onclick="showEnder()">ПЕРЕЧИТАТЬ ЭПИЛОГ</button>'+
+   '<button class="btn" style="width:80%;margin:6px auto 0;display:block" onclick="restartAll()">НАЧАТЬ ЗАНОВО</button>'+
+   runeDiv()+'</div>'+tipHtml();
+ }
  var w=S.wave,p=pickWave(w),key=p.id,e={name:p.name,boss:p.boss,hp:p.hp,dmg:p.dmg,k:p.k};
  var hp=p.hp,dmg=p.dmg,kr=p.k,xp=p.xp;
  var html='<div class="card"><div class="prew"><div class="mut">Волна '+w+(e.boss?" — БОСС":"")+'</div>'+
@@ -1087,7 +1107,7 @@ function renderArena(){
   runeDiv()+
   '<div style="text-align:center">Награда за голову: '+kron(kr)+' и '+xp+' опыта ✨</div>'+
   '<button id="btnFight" class="btn gold" style="width:80%;margin:9px auto 0;display:block" onclick="startBattle()">НАЧАТЬ БОЙ</button></div>';
- html+='<div class="card hint"><big style="font-size:16px">Как идёт бой</big><div class="mut" style="margin-top:4px">Выбери зону атаки и зону защиты. Удар в голову бьёт на четверть сильнее, но враг может закрыть ту же зону — тогда урон почти гаснет. На выбор зон даётся 60 секунд: не успел — ход пропущен, и противник бьёт без ответа. Успел — нажми «Ударить», удары вскрываются в чате сразу. Умение тоже укладывается в это время, а зелье пьют между ударами. Ведьмачье масло из Лавки усиливает удары по чудовищам — надень его и бей в полную силу. Тип врага подскажет бестиарий в таверне.</div></div>';
+ html+='<div class="card hint"><big style="font-size:16px">Как идёт бой</big><div class="mut" style="margin-top:4px">Выбери зону атаки и зону защиты. Удар в голову бьёт на четверть сильнее, но враг может закрыть ту же зону — тогда урон почти гаснет. На выбор зон даётся 60 секунд: не успел — ход пропущен, и противник бьёт без ответа. Успел — нажми «Ударить», удары вскрываются в чате сразу. Умение тоже укладывается в это время, а зелье пьют между ударами. Ведьмачье масло из Лавки усиливает удары по чудовищам — надень его и бей в полную силу. Тип врага виден плашкой над врагом в бою.</div></div>';
  html+=tipHtml();
  return html;
 }
@@ -1099,33 +1119,16 @@ function renderTavern(){
  html+='<div class="card"><big>Зелья</big><div class="mut" style="margin:5px 0">Глотки пьются прямо в фазе выбора и не тратят ход. Гром, Луна и Кровь держатся 3 хода или удара — беречь их для боссов.</div>'+
   POTORD.map(function(k){var p=POTIONS[k];
    return '<div class="row" style="margin-top:6px;flex-wrap:wrap"><div class="grow"><b>'+p.ico+' '+p.name+'</b><div class="mut">'+p.desc+'</div><div class="mut">В сумке: '+(S.pots[k]||0)+'</div></div><button class="btn small" style="margin-top:4px" onclick="buyPotion(\''+k+'\')" '+(S.krona<p.price?"disabled":"")+'>КУПИТЬ — '+kron(p.price)+'</button></div>'}).join("")+'</div>';
- 
- html+=bestiaryHtml();
  html+=tipHtml();
  return html;
-}
-function bestiaryHtml(){
- var ids=Object.keys(ENEMIES).concat(BOSSES.map(function(b){return b.id}));
- var seen=ids.filter(function(id){return S.seen&&S.seen[id]});
- var rows=seen.length?seen.map(function(id){
-  var nm=ENEMIES[id]?ENEMIES[id].name:(BOSSES.filter(function(b){return b.id===id})[0]||{}).name||id;
-  return '<div style="margin-top:4px"><b>'+nm+'</b> — '+TYPE_NAME[ETYPE[id]]+(SWAK[id]?(SWAK[id]==="igni"?' · '+SIGN_SVG.igni+' слаб к Игни':' · '+SIGN_SVG.aard+' слаб к Аарду'):'')+'</div>';
- }).join(""):'<div class="mut">Пока не встречено ни одной твари. Сходи на арену — встреченное появится здесь.</div>';
- return '<div class="card"><big>Бестиарий</big><div class="mut" style="margin:5px 0">Тварей, против которых масло даёт бонус: '+ids.filter(function(id){return ETYPE[id]}).length+'. Встречено: '+seen.length+'.</div>'+rows+'</div>';
 }
 
 function meditate(){if(S.krona>=20&&S.hp<maxHp()){S.krona-=20;S.hp=maxHp();save();render()}}
 function buyPotion(k){var p=POTIONS[k];if(!p||S.krona<p.price)return;S.krona-=p.price;S.pots[k]=(S.pots[k]||0)+1;S.spentPots=(S.spentPots||0)+p.price;save();render()}
 
 function renderShop(){
- var html='<p class="sub" style="text-align:left;margin:0 0 8px">Броня школ ведьмаков. Открывается с 3 уровня. Каждый комплект можно улучшать: от Хлама до Легендарного.'+
-  (isMage()?' Чародейкам доспехи ведьмаков не подходят — зато их магия и барьер усилены.':'')+'</p>';
- if(isMage()){var bt=' (20% базово'+(S.barLvl?' + постижение '+Math.round(S.barLvl*5)+'%':'')+(gearBar()>0?' + снаряжение '+Math.round(gearBar()*100)+'%':'')+')';
- html+='<div class="card"><div class="row"><div class="grow"><b>Магическая мощь чародейки</b>'+
-  '<div class="mut">Удар хаоса: к атаке прибавляется Интуиция × 2 (сейчас +'+aStat('int')*2+' урона)</div>'+
-  '<div class="mut">Усиленные знаки: Пирокинез и Молния бьют по Интуиции × 5</div>'+
-  '<div class="mut">Магический барьер: поглощает '+Math.round(barrierC()*100)+'% урона врага'+bt+'</div></div></div></div>';
- var bl=S.barLvl||0;
+ var html='';
+ if(isMage()){var bl=S.barLvl||0;
  html+='<div class="card"><div class="row"><img class="skill-ico" src="'+ICON_BARRIER+'" alt="Постижение барьера"><div class="grow"><b>Постижение барьера</b>'+(bl?' <span class="tier">ранг '+bl+'</span>':'')+
   '<div class="mut">Пассивное умение: барьер становится крепче на +5% за ранг (до +20%)</div>'+
   '<div class="mut">Сейчас барьер поглощает '+Math.round(barrierC()*100)+'% урона</div></div></div>';
@@ -1212,15 +1215,14 @@ function upgradeArmor(id){var t=S.owned[id];if(t==null||t>=TIERS.length-1||isMag
 function waveMult(w){return 1+Math.floor((w-1)/5)*0.55}
 function dmgMult(w){return 1+Math.floor((w-1)/5)*0.35}
 function rewMult(w){return 1+Math.floor((w-1)/5)*0.4}
-function poolFor(w){var b=Math.floor((w-1)/10);if(b>=POOLS.length)b=b%POOLS.length;return POOLS[b]}
+function poolFor(w){return POOLS[Math.floor((w-1)/10)]}
 function pickWave(w){
- if(w%10===0){var bi=(w/10-1)%BOSSES.length,b=BOSSES[bi];
-  var bm=(w<=60)?1:1+Math.floor((w-60)/10)*0.8;
-  return{id:b.id,name:b.name,boss:true,hp:Math.round(b.hp*bm),maxHp:Math.round(b.hp*bm),dmg:Math.round(b.dmg*bm),
-   k:Math.round(b.k*bm),xp:Math.round(b.k*1.8*bm)};}
+ if(w%10===0){var b=BOSSES[w/10-1];
+  return{id:b.id,name:b.name,boss:true,hp:b.hp,maxHp:b.hp,dmg:b.dmg,
+   k:b.k,xp:Math.round(b.k*5.6)};}
  var pool=poolFor(w),key=pool[(w-1)%pool.length],e=ENEMIES[key],m=waveMult(w),dm=dmgMult(w),rm=rewMult(w);
  return{id:key,name:e.name,boss:false,hp:Math.round(e.hp*m),maxHp:Math.round(e.hp*m),dmg:Math.round(e.dmg*dm),
-  k:Math.round(e.k*rm),xp:Math.round(e.k*1.8*rm)};
+  k:Math.round(e.k*rm),xp:Math.round(e.k*5.6*rm)};
 }
 function makeEnemy(w){
  var p=pickWave(w);
@@ -1230,7 +1232,7 @@ function makeEnemy(w){
 }
 function startBattle(){
  if(S.eredinDone){$("screen-battle").style.display="none";$("screen-main").style.display="";tab="arena";render();return}
- B={e:makeEnemy(S.wave),log:[],oil:null,hinted:false,phase:"pick",pAtk:"body",pDef:"body",skipped:false,skillCd:0,signCd:0,signBroken:0,shield:false,over:false,won:false,started:true,timeLeft:60,pending:false,thunder:0,moon:0,blood:0,startHp:S.hp,dmgTaken:0};
+ B={e:makeEnemy(S.wave),log:[],oil:null,hinted:false,phase:"pick",pAtk:"body",pDef:"body",skipped:false,skillCd:0,signCds:{quen:0,igni:0,aard:0},shield:false,over:false,won:false,started:true,timeLeft:60,pending:false,thunder:0,moon:0,blood:0,startHp:S.hp,dmgTaken:0};
  if(!isMage()&&S.oilOwned&&S.oilWorn&&ETYPE[B.e.id])logLine("Ты нанёс ведьмачье масло на клинок: +"+oilBonus()+" к урону по чудовищам","me");
  $("screen-main").style.display="none";
  window.scrollTo(0,0);
@@ -1290,8 +1292,8 @@ function useSkill(){
  doSkill();
 }
 function useSign(k){
- if(!B||B.over||B.phase!=="pick"||B.pending||B.signCd>0)return;
- if(!SIGN_INFO[k])return;
+ if(!B||B.over||B.phase!=="pick"||B.pending)return;
+ if(!SIGN_INFO[k]||!B.signCds||(B.signCds[k]||0)>0)return;
  stopPickTimer();
  doSign(k);
 }
@@ -1303,29 +1305,34 @@ function doSign(k){
  }else{
   var weak=SWAK[e.id]===k;
   var m=Math.round(4+aStat("int")*1.5);
-  if(B.thunder>0){m=Math.round(m*1.5);B.thunder--;logLine("Гром усиливает знак ×1.5 (осталось: "+B.thunder+")","me crit")}
+  if(B.thunder>0&&k==="igni"){m=Math.round(m*1.5);B.thunder--;logLine("Гром усиливает знак ×1.5 (осталось: "+B.thunder+")","me crit")}
   if(k==="igni"){
    sSkill("burn");
    if(weak){var d=hitFrost(e,oilMult(Math.round(m*1.5)));e.hp-=d;e.burn=Math.max(e.burn||0,2);
-    logLine("ИГНИ! Тварь боится огня: "+d+" урона, враг загорелся!","me crit")}
+    logLine("ИГНИ! Тварь слаба к Игни: "+d+" урона, враг загорелся!","me crit")}
    else{var d2=hitFrost(e,oilMult(Math.max(1,Math.round(m*0.5))));e.hp-=d2;
-    logLine("ИГНИ! Огонь жжёт слабо: "+d2+" урона — эта тварь не боится огня, попробуй Аард (Бестиарий)","me info")}
+    logLine("ИГНИ! Огонь жжёт слабо: "+d2+" урона — эта тварь не поддаётся Игни, попробуй Аард","me info")}
    if(e.hp<=0)return win();
   }else{
    sSkill("stun");
-   if(weak){B.signBroken=2;logLine("ААРД! Волна силы ломает тварь: следующие 2 удара мечом усилены ×1.5 (плашка «Аард ×1.5» у аватара)","me crit")}
-   else logLine("ААРД! Волна силы проходит вполсилы — эта тварь не поддаётся воздуху, попробуй Игни (Бестиарий)","me info");
+   var a=Math.round(3+aStat("int")*1.2);
+   if(B.thunder>0){a=Math.round(a*1.5);B.thunder--;logLine("Гром усиливает знак ×1.5 (осталось: "+B.thunder+")","me crit")}
+   if(weak){var ad=hitFrost(e,oilMult(Math.round(a*1.5)));e.hp-=ad;
+    logLine("ААРД! Тварь не выносит Аарда: "+ad+" урона!","me crit")}
+   else{var ad2=hitFrost(e,oilMult(Math.max(1,Math.round(a*0.5))));e.hp-=ad2;
+    logLine("ААРД! Волна силы проходит вполсилы: "+ad2+" урона — эта тварь не поддаётся Аарду, попробуй Игни","me info")}
+   if(e.hp<=0)return win();
   }
  }
- B.signCd=SIGN_INFO[k].cd+1;
+ B.signCds[k]=SIGN_INFO[k].cd+1;
  endTurn();
 }
 function signsUI(){
  if(isMage())return "";
  var html='<div class="zlabel" style="margin-top:8px">'+SIGN_SVG.quen+' Знаки</div><div class="zones">';
  ["quen","igni","aard"].forEach(function(k){
-  var si=SIGN_INFO[k],cd=B.signCd>0;
-  html+='<button class="zbtn sgn'+(cd?" cd":"")+'" onclick="useSign(\''+k+'\')" '+(cd?"disabled":"")+'>'+SIGN_SVG[k]+'<span class="sgname">'+si.name+'</span>'+(cd?'<span class="sgcd">⏳ ещё '+B.signCd+' '+(B.signCd===1?'ход':'хода')+'</span>':"")+'</button>';
+  var si=SIGN_INFO[k],c=(B.signCds&&B.signCds[k])||0,cd=c>0;
+  html+='<button class="zbtn sgn sg-'+k+(cd?" cd":"")+'" onclick="useSign(\''+k+'\')" '+(cd?"disabled":"")+'>'+SIGN_SVG[k]+'<span class="sgname">'+si.name+'</span>'+(cd?'<span class="sgcd">⏳ ещё '+c+' '+(c===1?'ход':'хода')+'</span>':"")+'</button>';
  });
  return html+'</div>';
 }
@@ -1334,13 +1341,7 @@ function doSkill(){
  var h=HEROES[S.hero],e=B.e,m=Math.round(aStat("int")*(isMage()?5:2.5));
  if(B.thunder>0){m=Math.round(m*1.5);B.thunder--;logLine("Гром усиливает "+h.skill.name+" ×1.5 (осталось: "+B.thunder+")","me crit")}
  sSkill(h.skill.kind);
- if(h.skill.kind==="stun"){
-  
-  var d=oilMult(5+aStat("int"));d=hitFrost(e,d);e.hp-=d;logLine("ААРД! Волна силы бросает врага на землю ("+d+" урона, оглушение)","me crit");
-  if(e.hp<=0)return win();e.stunned=true;
- }else if(h.skill.kind==="shield"){
-  B.shield=true;logLine("КВЕН! Щит готов принять удар","me crit");
- }else if(h.skill.kind==="burn"){
+ if(h.skill.kind==="burn"){
   
   var bd=hitFrost(e,oilMult(m));e.hp-=bd;e.burn=2;logLine("ПИРОКИНЕЗ! Враг охвачен пламенем ("+bd+" урона, горит 2 хода)","me crit");
   if(e.hp<=0)return win();
@@ -1356,7 +1357,7 @@ var POTIONS={
  honey:{name:"Белый мёд",ico:"🍯",price:30,desc:"Снимает сглаз и лёд, возвращает время на ход — лучшая скважина против проклятий боссов"},
  moon:{name:"Полная луна",ico:"🌙",price:40,desc:"3 хода врага: его удары проходят вполсилы"},
  blood:{name:"Чёрная кровь",ico:"🩸",price:35,desc:"3 хода враг платит за свои удары: 30% нанесённого урона возвращается ему"},
- thunder:{name:"Гром",ico:"⚡",price:40,desc:"Следующие 3 удара — мечом или умением — вполтора раза сильнее"},
+ thunder:{name:"Гром",ico:"⚡",price:40,desc:"Следующие 3 удара — мечом, умением или знаком — вполтора раза сильнее"},
  owl:{name:"Рыжий филиин",ico:"🦉",price:35,desc:"Умение мгновенно готово: перезарядка сбрасывается"},
  swallow:{name:"Глоток жизни",ico:"🧪",price:25,desc:"+45% здоровья прямо в бою. Не расходует ход"}
 };
@@ -1370,7 +1371,7 @@ function usePotion(k){
  k=k||"swallow";var p=POTIONS[k];
  if(!B||B.over||B.phase!=="pick"||B.pending)return;
  if((S.pots[k]||0)<1)return;
- S.pots[k]--;sPotion();S.potsUsed=(S.potsUsed||0)+1;
+ S.pots[k]--;sPotion();S.potsUsed=(S.potsUsed||0)+1;S.potsUsedStory=(S.potsUsedStory||0)+1;
  if(k==="swallow"){var v=Math.round(maxHp()*0.45);S.hp=Math.min(maxHp(),S.hp+v);logLine("Глоток жизни: +"+v+" здоровья","me heal")}
  else if(k==="thunder"){B.thunder=3;logLine("ГРОМ! Жилы горят: следующие 3 удара сильнее в полтора раза","me crit")}
  else if(k==="moon"){B.moon=3;logLine("ПОЛНАЯ ЛУНА! Свет крепит кожу: 3 хода враг бьёт вполсилы","me crit")}
@@ -1380,7 +1381,7 @@ function usePotion(k){
   if(B.chillNext){B.chillNext=false;cl.push("мороз")}
   if(B.timeLeft<60)B.timeLeft=60;
   logLine(cl.length?"БЕЛЫЙ МЁД! Тело очищено: сняты "+cl.join(", ")+". Время на ход восстановлено":"Белый мёд: злых чар не было, но тело налито силой","me heal")}
- else if(k==="owl"){B.skillCd=0;B.signCd=0;logLine("РЫЖИЙ ФИЛИИН! Мысли остры: умение и знаки снова готовы","me crit")}
+ else if(k==="owl"){B.skillCd=0;B.signCds={quen:0,igni:0,aard:0};logLine("РЫЖИЙ ФИЛИИН! Мысли остры: умение и знаки снова готовы","me crit")}
  save();renderBattle();
 }
 
@@ -1394,22 +1395,26 @@ function frostMult(e){
 function hitFrost(e,d){d=Math.round(d);var f=frostMult(e);if(f<1){d=Math.max(1,Math.round(d*f));logLine("Лёд глушит магию: урон вполсилы","me info")}return d}
 function resolveHit(base,z,eDef,unblock){
  var e=B.e;
- 
- if(B.signBroken>0){base=Math.round(base*1.5);B.signBroken--;logLine(B.signBroken>0?"Аард усиливает удар мечом ×1.5 (осталось: "+B.signBroken+")":"Аард усиливает удар мечом ×1.5 (это был последний усиленный)","me crit")}
- if(B.thunder>0){base=Math.round(base*1.5);B.thunder--;logLine(B.thunder>0?"Гром усиливает удар мечом ×1.5 (осталось: "+B.thunder+")":"Гром усиливает удар мечом ×1.5 (это был последний усиленный)","me crit")}
+ var blocked=!unblock&&z===eDef;
  var dmg=z==="head"?Math.round(base*1.25):base;
+ var crit=rnd(100)<critC();if(crit)dmg*=2;
+ dmg=oilMult(dmg);
+ if(!blocked&&B.thunder>0){dmg=Math.round(dmg*1.5);B.thunder--;logLine(B.thunder>0?"Гром усиливает удар мечом ×1.5 (осталось: "+B.thunder+")":"Гром усиливает удар мечом ×1.5 (это был последний усиленный)","me crit")}
  var cursed=false;
- if(B.cursed){B.cursed=false;cursed=true}
- if(!unblock&&z===eDef){dmg=Math.max(1,Math.round(dmg*0.25));e.hp-=dmg;sBlock();logLine("Противник закрыл зону — урон всего "+dmg,"me info")}
- else{var crit=rnd(100)<critC();if(crit)dmg*=2;dmg=oilMult(dmg);
-  if(cursed){dmg=Math.max(1,Math.round(dmg*0.5));logLine("Сглаз глушит удар: урон вполсилы","me info")}
-  var f=frostMult(e);if(f<1){dmg=Math.max(1,Math.round(dmg*f));logLine("Лёд глушит удар: урон вполсилы","me info")}
-  e.hp-=dmg;sClash(crit);logLine(crit?"КРИТ! Урон "+dmg:"Урон "+dmg,crit?"me crit":"me")}
+ if(!blocked&&B.cursed){B.cursed=false;cursed=true}
+ if(cursed){dmg=Math.max(1,Math.round(dmg*0.5));logLine("Сглаз глушит удар: урон вполсилы","me info")}
+ var f=frostMult(e);
+ if(f<1){
+  if(B.thunder>0){B.thunder--;dmg=Math.max(1,Math.round(dmg*2));logLine("Гром компенсирует лёд — удар идёт в полную силу","me crit")}
+  else{dmg=Math.max(1,Math.round(dmg*f));logLine("Лёд глушит удар: урон вполсилы","me info")}
+ }
+ if(blocked){dmg=Math.max(1,Math.round(dmg*0.25));e.hp-=dmg;sBlock();logLine("Противник закрыл зону — урон всего "+dmg,"me info")}
+ else{e.hp-=dmg;sClash(crit);logLine(crit?"КРИТ! Урон "+dmg:"Урон "+dmg,crit?"me crit":"me")}
 }
 function enemyTurn(){
  var e=B.e;
  if(e.stunned){e.stunned=false;logLine(e.name+" оглушён и пропускает удар","foe");return endTurn()}
- if(e.burn>0){var b=oilMult(Math.round(aStat("int")*2));e.hp-=b;logLine("Пламя выжигает врага: "+b+" урона","me crit");e.burn--;
+ if(e.burn>0){var b=Math.round(aStat("int")*2);e.hp-=b;logLine("Пламя выжигает врага: "+b+" урона","me crit");e.burn--;
   if(e.hp<=0)return win()}
  var unblock=false,heavyMult=1,brewing=false,skipAtk=false;
  if(e.boss&&BOSS_ABIL[e.id]){
@@ -1445,15 +1450,16 @@ function enemyTurn(){
  if(unblock){logLine("Пронзающий удар нельзя закрыть зоной!","foe info")}
  else if(!B.skipped&&e.atkZone===B.pDef){d=Math.max(1,Math.round(d*0.25));logLine("Ты закрыл зону — урон всего "+d,"me info")}
  if(B.moon>0){var md=Math.max(1,Math.round(d*0.5));logLine("Полная луна гасит удар: "+d+" → "+md,"me info");d=md}
- if(B.shield){d=0;B.shield=false;sShieldHit();logLine("Квен погасил удар полностью","me crit")}
- else{d-=armorDef();if(d<1)d=1;S.hp-=d;B.dmgTaken=(B.dmgTaken||0)+d;sThud();logLine(e.name+" наносит "+d+" урона","foe");
-  if(B.blood>0){var rd=Math.max(1,Math.round(d*0.3));e.hp-=rd;logLine("Чёрная кровь отзывается врагу болью: "+rd,"me crit")}
- }
+ var zoneBlocked=!unblock&&!B.skipped&&e.atkZone===B.pDef;
+ if(B.shield&&!zoneBlocked){d=0;B.shield=false;sShieldHit();logLine("Квен погасил удар полностью","me crit")}
+ if(d>0){d-=armorDef();if(d<1)d=1;S.hp-=d;B.dmgTaken=(B.dmgTaken||0)+d;sThud();logLine(e.name+" наносит "+d+" урона","foe");
+  if(B.blood>0){var rd=Math.max(1,Math.round(d*0.3));e.hp-=rd;logLine("Чёрная кровь отзывается врагу болью: "+rd,"me crit")}}
+ if(B.shield&&zoneBlocked)logLine("Квен не тратится — зона уже смягчила удар","me info");
  if(S.hp<=0)return lose();
  if(e.hp<=0)return win();
  endTurn();
 }
-function endTurn(){if(B.skillCd>0)B.skillCd--;if(B.signCd>0)B.signCd--;if(B.moon>0)B.moon--;if(B.blood>0)B.blood--;B.e.atkZone=["head","body","legs"][rnd(3)];B.e.defZone=["head","body","legs"][rnd(3)];B.pAtk="body";B.pDef="body";B.skipped=false;B.pending=false;B.phase="pick";save();renderBattle();startPickTimer()}
+function endTurn(){if(B.skillCd>0)B.skillCd--;for(var sk in B.signCds)if(B.signCds[sk]>0)B.signCds[sk]--;if(B.moon>0)B.moon--;if(B.blood>0)B.blood--;B.e.atkZone=["head","body","legs"][rnd(3)];B.e.defZone=["head","body","legs"][rnd(3)];B.pAtk="body";B.pDef="body";B.skipped=false;B.pending=false;B.phase="pick";save();renderBattle();startPickTimer()}
 function win(){
  B.over=true;B.phase="done";B.won=true;sWin();
  var kr=B.e.k,xp=B.e.xp;S.kills++;S.wins++;
@@ -1481,7 +1487,7 @@ function finishBattle(){
 }
 
 function heroTitle(){
- var w=Math.max(1,S.wins),pw=S.perfectWins||0,pu=S.potsUsed||0;
+ var w=Math.max(1,S.wins),pw=S.perfectWins||0,pu=(S.potsUsedStory!=null?S.potsUsedStory:(S.potsUsed||0));
  var per=pw/w,pot=pu/w;
  if(per>=0.4&&pot<=0.8)return"Рыцарь Гвинблейда";
  if(per>=0.4)return"Тень Охоты";
@@ -1496,31 +1502,46 @@ var TITLE_DESC={
  "Глоток жизни":"Мудрость живых: глоток зелья дороже лишнего удара. Ты выжил там, где легенды гибли.",
  "Гость из Скеллиге":"Ни безрассудства, ни страха — путь воина, за который не стыдно перед Скеллиге."
 };
+var ENDING_MAIN=[
+ "Охота кончена. Эредин пал, и мороз отступил с порогов и полей: ледяная пелена таяла на глазах, оставляя зелёные травы и дым над трубами. Разрыв между мирами закрылся, и последняя охотничья лайка без всадника растворилась в звёздном небе.",
+ "Тишина после бури звучит непривычно: ни ржания, ни воя, ни звона льда. У сельских костров заговорили об одном — о герое, что встал на пути легенды и не дрогнул. Твоё имя не сотрут ни снега, ни хронисты."
+];
+var ENDING_HERO={
+ geralt:"Геральт прячет клинок: ведьмачья работа сделана. Впереди — таверна, эль и новая сплетня о чудовище… но Дикая Охота больше не придёт.",
+ yennefer:"Йеннифэр стряхивает иней с мантии: портал закрыт, магия Севера больше не дрожит. Впереди — книги, коньяк и покой, которого она не признавалась, что заслужила.",
+ triss:"Трисс улыбается первым лучам солнца: заклинание сдержалось, и это была её лучшая работа. Теперь можно вернуться к обычной магии — то есть, к необычной.",
+ lambert:"Ламберт вытирает клинок о краешек охотничьего плаща: «Говорил же — Охоте конец». Ветер улёгся, и даже ему не нашлось, что проворчать.",
+ eskel:"Эскель молча смотрит на затихающее поле: горы снова тихие, долги школы Волка выплачены. Он кивает — сам себе — и уходит в тишину.",
+ vesemir:"Весемир поправляет ворот: «Каэр Морхен пережил и это». Ученики выросли — старику больше нечего бояться, кроме тоски по прошлому."
+};
 function showEnder(){
  stopPickTimer();
  var scr=$("screen-battle");if(scr)scr.style.display="none";
- var w=Math.max(1,S.wins);
  var rows=[["Волн пройдено",S.wave-1],["Врагов повержено",S.kills],["Боёв без единой царапины",(S.perfectWins||0)],
-  ["Зелий выпито",(S.potsUsed||0)],["Крон отдано за зелья",kron(S.spentPots||0)]];
+  ["Зелий выпито",(S.potsUsedStory!=null?S.potsUsedStory:(S.potsUsed||0))],["Крон отдано за зелья",kron(S.spentPots||0)]];
  var rs=rows.map(function(r){return '<div class="stat"><span>'+r[0]+'</span><b>'+r[1]+'</b></div>'}).join("");
  var t=S.title||heroTitle(),d=TITLE_DESC[t]||"";
+ var eps=ENDING_MAIN.map(function(p){return '<div style="margin:7px 0;text-align:left;font-size:13.5px;line-height:1.5">'+p+'</div>'}).join("");
+ var epH=ENDING_HERO[S.hero]?'<div style="margin:7px 0;text-align:left;font-size:13.5px;line-height:1.5;color:#d8a878">'+ENDING_HERO[S.hero]+'</div>':"";
  var html='<div class="card" style="text-align:center">'+
-  '<div class="mut" style="margin-bottom:6px">Мороз отступает. Разрыв меж мирами закрывается, и Дикая Охота уходит вместе с ним.</div>'+
-  '<big style="font-size:21px">«За что ты сражался?»</big>'+
-  '<div class="mut" style="margin:6px 0">Игра не ждёт ответа вслух — она смотрела, как ты сражался.</div>'+
-  '<div style="max-width:340px;margin:0 auto;text-align:left">'+rs+'</div>'+
-  '<div class="mut" style="margin-top:14px">За это игра даёт тебе имя:</div>'+
+  '<big style="font-size:21px">Эпилог</big>'+
+  eps+
+  '<big style="font-size:17px;margin-top:6px">«За что ты сражался?»</big>'+
+  '<div class="mut" style="margin:4px 0 2px">Игра не ждёт ответа вслух — она смотрела, как ты сражался.</div>'+
+  '<div style="max-width:340px;margin:6px auto;text-align:left">'+rs+'</div>'+
+  epH+
+  '<div class="mut" style="margin-top:12px">За это игра даёт тебе имя:</div>'+
   '<big style="font-size:24px;color:#d8a878;margin-top:4px">'+t+'</big>'+
   '<div class="mut" style="margin:8px 0 4px">'+d+'</div>'+
-  '<div class="mut" style="margin:8px 0">Титул сохранён в рекордах. Охота мертва.</div>'+
-  '<button class="btn gold" onclick="closeEnder()" style="margin-top:8px">ЗАКРЫТЬ</button><button class="btn" onclick="restartAll()" style="margin-top:8px">НАЧАТЬ ЗАНОВО</button></div>';
+  '<div class="mut" style="margin:8px 0">Титул сохранён в рекордах. Сюжет окончен, но арена всё ещё ждёт бойцов.</div>'+
+  '<button class="btn gold" onclick="closeEnder()" style="margin-top:8px">В АРЕНУ</button><button class="btn" onclick="restartAll()" style="margin-top:8px">НАЧАТЬ ЗАНОВО</button></div>';
  $("screen-ender").innerHTML=html;
  $("screen-ender").style.display="";$("screen-main").style.display="none";
  window.scrollTo(0,0);
 }
 function closeEnder(){
  $("screen-ender").style.display="none";$("screen-main").style.display="";
- tab="tavern";render();window.scrollTo(0,0);
+ tab="duel";render();window.scrollTo(0,0);
 }
 /* ============ РЕНДЕР БОЯ ============ */
 function mhud(fname,fhp,fmax){
@@ -1548,7 +1569,7 @@ function renderBattle(fin){
   '<span class="chip">'+potTotal()+' зель.'+((B.skillCd>0&&h.skill)?" · "+h.skill.name+" "+B.skillCd:"")+'</span>'+(oilChip())+
   (B.thunder>0?'<span class="chip fire">Гром ×1.5: '+B.thunder+'</span>':"")+
   (B.moon>0?'<span class="chip">Луна: '+B.moon+'</span>':"")+
-  (B.blood>0?'<span class="chip fire">Кровь: '+B.blood+'</span>':"")+(B.signCd>0?'<span class="chip">Знак: '+B.signCd+'</span>':"")+(B.signBroken>0?'<span class="chip fire">Аард ×1.5: '+B.signBroken+'</span>':"")+'</div><img class="pix photo" src="'+heroImg(S.hero)+'"></div>'+
+  (B.blood>0?'<span class="chip fire">Кровь: '+B.blood+'</span>':"")+(B.signCds?signCdChips(B.signCds):"")+'</div><img class="pix photo" src="'+heroImg(S.hero)+'"></div>'+
  '</div></div>';
  html+='<div class="lgnd">твои действия — <span class="lg-me">голубые</span> · противник — <span class="lg-foe">красные</span> · криты и знаки — <span class="lg-crit">золотые</span></div>';html+='<div class="log" id="blog">'+(B.log.length?B.log.join(""):'<div class="info">Бой начался! Выбери зоны и бей.</div>')+"</div>";
  if(B.over){
@@ -1604,6 +1625,7 @@ function renderDuel(){
  return html;
 }
 function betPanelHTML(){
+ if(S.fate){var fh=fateHTML();if(fh)return fh;}
  if(S.duelBet===undefined)S.duelBet=100;
  var bet=(S.duelBet<=S.krona)?S.duelBet:(S.krona>=500?500:S.krona>=250?250:S.krona>=100?100:S.krona>=50?50:0);
  var html='<div class="card betpanel"><big style="font-size:14px;letter-spacing:2px;color:#d8b878">ВЫБОР СТАВКИ</big>'+
@@ -1629,18 +1651,54 @@ function dBet(n){if(S.krona<n)return;S.duelBet=n;save();render();}
 var D=null;
 function dEnter(){
  var bet=(S.duelBet<=S.krona)?S.duelBet:0;
- if(!bet)return;
- var pool=ARENA_F.filter(function(f){return f.lvl>=S.lvl&&f.lvl<=45});
- var f;
- if(pool.length)f=pool[rnd(pool.length)];else f=ARENA_F[ARENA_F.length-1];
+ if(!bet||S.fate)return;
+ var f=ARENA_F[rnd(ARENA_F.length)];
  var boost=(S.lvl>45)?1+Math.round((S.lvl-45)*0.08):1;
- dStart(f,boost,bet);
+ S.krona-=bet;
+ S.fate={fid:f.id,bet:bet,boost:boost,opened:false};
+ save();render();
+}
+function fateHTML(){
+ var f=null;if(S.fate)for(var i=0;i<ARENA_F.length;i++)if(ARENA_F[i].id===S.fate.fid)f=ARENA_F[i];
+ if(!f){S.fate=null;return ""}
+ if(!S.fate.opened){
+  var cards='';
+  for(var c=0;c<3;c++)cards+='<div class="fatepos t'+(c+1)+'"><div class="fatecard" onclick="fateReveal('+c+')"><div class="fatein">СУДЬБА<div class="fatehint">Открыть судьбу?</div></div></div></div>';
+  return '<div class="card fatewrap"><div class="fate-glow"></div>'+
+   '<big style="font-size:17px;letter-spacing:3px;color:#d8b878">ИСПЫТАЙ СУДЬБУ</big>'+
+   '<div class="mut" style="margin-top:6px;font-size:13px">Три карты. Одна из них — твой соперник в кольце. Судьба уже разыграна — осталось только перевернуть.</div>'+
+   '<div class="faterow">'+cards+'</div>'+
+   '<div class="mut" style="font-size:12px;margin-top:12px">Отступишь — кон сгорит</div>'+
+   '<div class="mut" style="font-size:11px;margin-top:3px;color:#c88478">Кон ('+S.fate.bet+' крон) уже на столе</div></div>';
+ }
+ return '<div class="card fatewrap"><div class="fate-glow"></div>'+
+  '<div style="font-size:13px;letter-spacing:2px;color:#d8b878;margin-top:2px">СУДЬБА ВЫНЕСЛА ПРИГОВОР</div>'+
+  '<img class="pix" src="'+fImg(ARENA_F.indexOf(f))+'" style="width:96px;margin-top:8px">'+
+  '<big>'+f.name+'</big><div class="mut" style="font-size:12px">ур.'+f.lvl+' · '+f.role+'</div>'+
+  '<div class="mut" style="margin-top:5px;font-size:12px;color:#d8b878">'+f.ab+'</div>'+
+  '<div class="fatequote">«'+f.wr+'»</div>'+
+  '<div style="text-align:center;margin-top:10px"><button class="btn gold" style="width:80%" onclick="fateFight()">ДРАТЬСЯ</button></div>'+
+  '<div class="mut" style="font-size:11px;margin-top:6px">Кон принят. Обратной дороги нет</div></div>';
+}
+function fateReveal(n){
+ if(!S.fate||S.fate.opened)return;
+ S.fate.opened=true;save();
+ try{sThud()}catch(e){}
+ var cards=document.querySelectorAll('.fatecard');
+ for(var i=0;i<cards.length;i++)cards[i].classList.add(n===i?'fate-flip':'fate-dim');
+ setTimeout(function(){tab="duel";render();window.scrollTo(0,0)},720);
+}
+function fateFight(){
+ if(!S.fate)return;
+ var f=null;for(var i=0;i<ARENA_F.length;i++)if(ARENA_F[i].id===S.fate.fid)f=ARENA_F[i];
+ if(!f){S.fate=null;save();render();return}
+ dStart(f,S.fate.boost||1,S.fate.bet);
 }
 function dStart(f,boost,bet){
  D={f:f,boost:boost,bet:bet||0,hp:Math.round(f.hp*boost),maxHp:Math.round(f.hp*boost),atk:Math.round(f.atk*boost),
   turnN:0,ab:{},log:[],phase:"pick",pAtk:"body",pDef:"body",skipped:false,over:false,won:false,
-  timeLeft:60,pending:false,thunder:0,moon:0,blood:0,shield:false,pBurn:0,heroBroken:0,eShield:false,
-  signCd:0,skillCd:0,signBroken:0,startHp:S.hp,dmgTaken:0,atkZone:"body",defZone:"body"};
+  timeLeft:60,pending:false,thunder:0,moon:0,blood:0,shield:false,pBurn:0,eBurn:0,heroBroken:0,eShield:false,
+  signCds:{quen:0,igni:0,aard:0},quenUsed:false,skillCd:0,startHp:S.hp,dmgTaken:0,atkZone:"body",defZone:"body"};
  f.atkZone=D.atkZone;f.defZone=D.defZone;
  $("screen-main").style.display="none";window.scrollTo(0,0);
  renderDuelBattle();dTimerStart();
@@ -1678,19 +1736,24 @@ function dAttack(){
 }
 function dStrike(){
  var f=D.f;
- if(D.pBurn>0){var b=Math.round(f.intel*4*D.boost);S.hp-=b;D.pBurn--;dLog("Пламя Ветрувия жжёт тебя: "+b+" урона","bad");
+ if(D.pBurn>0){var b=Math.round(f.intel*2*D.boost);S.hp-=b;D.pBurn--;dLog("Пламя Ветрувия жжёт тебя: "+b+" урона","bad");
   if(S.hp<=0){return dLose()}}
- dHitHero(D.pAtk);
+ var res=dHitHero(D.pAtk);
  if(D.hp<=0)return dWin();
  if(f.kind==="counter"&&!dCounter(0.6,"Сесиль отвечает контрударом"))return;
- if(f.kind==="riposte"&&!dCounter(0.4,"Эгель мгновенно бьёт выпадом"))return;
+ if(f.kind==="riposte"&&res!=="hit"&&!dCounter(0.4,"Эгель мгновенно бьёт выпадом"))return;
  dScheduleEnemy();
 }
 function dCounter(part,txt){
- var f=D.f;
+ var f=D.f,cz=f.atkZone;
  if(rnd(100)<dodgeC()){sDodge();dLog("Ты уворачиваешься: "+f.name+" бьёт мимо","me heal");return true}
- var d=Math.round(D.atk*part);d-=armorDef();if(d<1)d=1;
- S.hp-=d;D.dmgTaken+=d;sThud();dLog(txt+": "+d+" урона","foe crit");
+ var d=Math.round(D.atk*part);
+ if(isMage()){var bar=Math.round(d*barrierC());if(bar>0){d-=bar;dLog("Магический барьер поглощает "+bar+" урона","me info")}}
+ if(cz===D.pDef){d=Math.max(1,Math.round(d*0.25));dLog("Ты закрыл зону от ответа — урон всего "+d,"me info")}
+ if(D.moon>0){var md=Math.max(1,Math.round(d*0.5));dLog("Полная луна гасит ответ: "+d+" → "+md,"me info");d=md}
+ var cr=rnd(100)<f.crit;if(cr)d*=2;
+ d-=armorDef();if(d<1)d=1;
+ S.hp-=d;D.dmgTaken+=d;sThud();dLog((cr?"КРИТ! ":"")+txt+": "+d+" урона","foe crit");
  if(S.hp<=0){dLose();return false}
  return true;
 }
@@ -1698,30 +1761,33 @@ function dHitHero(zIn){
  var f=D.f,base=atk(),z=zIn;
  if(f.kind==="styles"&&D.ab.style==="trick"){var zs=["head","body","legs"].filter(function(x){return x!==z});z=zs[rnd(2)];
   dLog("Хитрость Тененбранда: твой удар уходит в "+ZONER[z],"info")}
- if(D.signBroken>0){base=Math.round(base*1.5);D.signBroken--;dLog(D.signBroken>0?"Аард усиливает удар мечом ×1.5 (осталось: "+D.signBroken+")":"Аард усиливает удар мечом ×1.5 (это был последний усиленный)","me crit")}
  if(D.heroBroken>0){base=Math.round(base*0.5);D.heroBroken--;dLog("Замах сбит вражеским Аардом: удар вполсилы","me info")}
- if(D.thunder>0){base=Math.round(base*1.5);D.thunder--;dLog("Гром усиливает удар мечом ×1.5 (осталось: "+D.thunder+")","me crit")}
  if(f.kind==="tank"){base=Math.max(1,base-12*D.boost)}
  var dmg=z==="head"?Math.round(base*1.25):base;
+ if(f.kind==="parry"&&D.ab.parry){D.ab.parry=false;dLog("Кин парирует твой клинок — удар погашен целиком!","foe crit");sBlock();return "absorbed"}
+ var dodCh=f.dod+(f.kind==="styles"&&D.ab.style==="def"?15:0);if(dodCh>90)dodCh=90;
+ if(rnd(100)<dodCh){sBlock();dLog(f.name+" уходит от удара — мимо!","foe crit");return "dodged"}
+ if(D.eShield){D.eShield=false;sShieldHit();dLog("Барьер Ветрувия погасил твой удар полностью","foe crit");return "absorbed"}
  var blocked=z===f.defZone;
- if(f.kind==="parry"&&D.ab.parry){blocked=true;D.ab.parry=false;dLog("Кин парирует твой клинок!","foe crit")}
+ var crit=rnd(100)<critC();if(crit)dmg*=2;
+ if(!blocked&&D.thunder>0){dmg=Math.round(dmg*1.5);D.thunder--;dLog("Гром усиливает удар мечом ×1.5 (осталось: "+D.thunder+")","me crit")}
  if(blocked){dmg=Math.max(1,Math.round(dmg*0.25));D.hp-=dmg;sBlock();dLog(f.name+" закрыл зону — урон всего "+dmg,"me info")}
- else{if(f.kind==="styles"&&D.ab.style==="def"){dmg=Math.max(1,Math.round(dmg*0.5));dLog("Тененбранд в стиле «защита» — неуловим: урон вполсилы","me info")}
-  var crit=rnd(100)<critC();if(crit)dmg*=2;
-  if(D.eShield){D.eShield=false;sShieldHit();dLog("Барьер Ветрувия погасил твой удар полностью","foe crit");dmg=0}
-  D.hp-=dmg;sClash(crit);
-  if(dmg>0)dLog(crit?"КРИТ! Урон "+dmg:"Урон "+dmg,crit?"me crit":"me")}
+ else{D.hp-=dmg;sClash(crit);dLog(crit?"КРИТ! Урон "+dmg:"Урон "+dmg,crit?"me crit":"me")}
+ return "hit";
 }
 function dEnemyTurn(){
  var f=D.f,unblock=false,heavy=1;
+ if(D.eBurn>0){var bd=Math.round(aStat("int")*2);D.hp-=bd;D.eBurn--;dLog("Пламя выжигает бойца: "+bd+" урона","me crit");
+  if(D.hp<=0)return dWin()}
  if(f.kind==="telegraph"){D.turnN++;
   if(D.ab.tele){D.ab.tele=false;unblock=true;heavy=1.3;sAard();dLog("ДВУРУЧНИК! Хальвард обрушивает клинок — зоны не спасут!","foe crit")}
   else if(D.turnN%3===0){D.ab.tele=true;dLog("Хальвард заносит двуручник... следующий удар не закрыть!","foe info")}}
  else if(f.kind==="charge"){D.turnN++;
   if(D.ab.tele){D.ab.tele=false;unblock=true;heavy=1.4;sAard();dLog("ПОДКАТ С РОГАМИ! Жан бьёт насквозь — зоны не спасут!","foe crit")}
-  else if(D.turnN%4===0){D.ab.tele=true;dLog("Жан отступает и нацеливается рогами... готовь Квен!","foe info")}}
+  else if(D.turnN%4===0){D.ab.tele=true;dLog("Жан отступает и нацеливается рогами... готовь Полную луну!","foe info")}}
  else if(f.kind==="tank"){D.turnN++;
-  if(D.hp<D.maxHp*0.5&&!D.ab.rage){D.ab.rage=true;heavy=1.4;dLog("ЯРОСТЬ! Мясник вошёл в раж: удары стали на 40% сильнее","foe crit")}}
+  if(D.hp<D.maxHp*0.5&&!D.ab.rage){D.ab.rage=true;dLog("ЯРОСТЬ! Мясник вошёл в раж: удары стали на 40% сильнее","foe crit")}
+ if(D.ab.rage)heavy=1.4;}
  else if(f.kind==="signer"){D.turnN++;var t=D.turnN%3;
   if(t===1){sSkill("burn");D.pBurn=2;dLog("ОГНЕННЫЙ ПОТОК! Ветрувий поджигает воздух — гореть будешь два хода!","foe crit")}
   else if(t===2){sAard();D.heroBroken=2;dLog("ТЯЖЁЛЫЙ ВОЗДУХ! Ветрувий сбивает твой замах: следующий удар вполсилы","foe crit")}
@@ -1730,13 +1796,11 @@ function dEnemyTurn(){
   if(D.turnN%3===0){D.ab.parry=true;dLog("Кин поднимает клинок — парирует твой следующий удар","foe info")}}
  else if(f.kind==="styles"){D.turnN++;
   if(D.turnN%3===0){D.ab.style=["aggr","def","trick"][rnd(3)];
-   dLog("ТЕНЕНБРАНД МЕНЯЕТ СТИЛЬ: "+(D.ab.style==="aggr"?"агрессия — удары на 30% сильнее":D.ab.style==="def"?"защита — почти неуловим":"хитрость — твои удары уходят в иную зону"),"foe crit");
-   if(D.ab.style==="aggr")heavy=1.3}}
+   dLog("ТЕНЕНБРАНД МЕНЯЕТ СТИЛЬ: "+(D.ab.style==="aggr"?"агрессия — удары на 30% сильнее":D.ab.style==="def"?"защита — почти неуловим":"хитрость — твои удары уходят в иную зону"),"foe crit")}
+  if(D.ab.style==="aggr")heavy=1.3}
  var hits=(f.kind==="twin")?2:1;
  for(var h=0,z,z0;h<hits;h++){
   z=(hits===2)?["head","body","legs"][rnd(3)]:f.atkZone;
-  if(hits===2&&h===1){var zs=["head","body","legs"].filter(function(x){return x!==z0});z=zs[rnd(2)]}
-  z0=z;
   sEnemySwing();
   dLog(f.name+" бьёт в "+ZONER[z]+(D.skipped?" — ты не закрыл ни одной зоны":(unblock?" — УДАР НАСКВОЗЬ, зоны не спасают!":" — ты защищаешь "+ZONER[D.pDef])),"foe");
   var d=Math.round((D.atk+rnd(3))*heavy*(hits===2?0.65:1));
@@ -1745,46 +1809,62 @@ function dEnemyTurn(){
   if(unblock)dLog("Пронзающий удар нельзя закрыть зоной!","foe info");
   else if(!D.skipped&&z===D.pDef){d=Math.max(1,Math.round(d*0.25));dLog("Ты закрыл зону — урон всего "+d,"me info")}
   if(D.moon>0){var md=Math.max(1,Math.round(d*0.5));dLog("Полная луна гасит удар: "+d+" → "+md,"me info");d=md}
-  if(D.shield){d=0;D.shield=false;sShieldHit();dLog("Квен погасил удар полностью","me crit")}
-  else{d-=armorDef();if(d<1)d=1;S.hp-=d;D.dmgTaken+=d;sThud();dLog(f.name+" наносит "+d+" урона","foe");
-   if(D.blood>0){var rd=Math.max(1,Math.round(d*0.3));D.hp-=rd;dLog("Чёрная кровь отзывается бойцу болью: "+rd,"me crit")}}
+  var zoneBlocked=!unblock&&!D.skipped&&z===D.pDef;
+  if(D.shield&&!zoneBlocked){d=0;D.shield=false;sShieldHit();dLog("КВЕН! Щит погасил удар полностью","me crit")}
+  var fcr=rnd(100)<f.crit;if(fcr)d*=2;
+  if(d>0){d-=armorDef();if(d<1)d=1;S.hp-=d;D.dmgTaken+=d;sThud();dLog((fcr?"КРИТ! ":"")+f.name+" наносит "+d+" урона","foe"+(fcr?" crit":""));
+  if(D.blood>0){var rd=Math.max(1,Math.round(d*0.3));D.hp-=rd;dLog("Чёрная кровь отзывается бойцу болью: "+rd,"me crit")}}
+  if(D.shield&&zoneBlocked)dLog("Квен не тратится — зона уже смягчила удар","me info");
   if(D.hp<=0)return dWin();
   if(S.hp<=0)return dLose();
  }
  dEnd();
 }
 function dEnd(){
- if(D.skillCd>0)D.skillCd--;if(D.signCd>0)D.signCd--;
+ if(D.skillCd>0)D.skillCd--;for(var sk in D.signCds)if(D.signCds[sk]>0)D.signCds[sk]--;
  if(D.moon>0)D.moon--;if(D.blood>0)D.blood--;
  D.f.atkZone=["head","body","legs"][rnd(3)];D.f.defZone=["head","body","legs"][rnd(3)];
  D.pAtk="body";D.pDef="body";D.skipped=false;D.pending=false;D.phase="pick";
  save();renderDuelBattle();dTimerStart();
 }
 function dSign(k){
- if(!D||D.over||D.phase!=="pick"||D.pending||D.signCd>0)return;
- if(!SIGN_INFO[k])return;
- dTimerStop();sSkill(k==="quen"?"quen":k);
+ if(!D||D.over||D.phase!=="pick"||D.pending)return;
+ if(k==="quen"){
+  if(D.quenUsed)return;
+  D.quenUsed=true;D.shield=true;sQuen();
+  dLog("КВЕН! Щит встал — следующий удар противника погаснет целиком","me crit");
+  save();renderDuelBattle();return;
+ }
+ if(!SIGN_INFO[k]||!D.signCds||(D.signCds[k]||0)>0)return;
+ dTimerStop();sSkill(k);
  var f=D.f;
- if(k==="quen"){D.shield=true;dLog("КВЕН! Щит готов принять удар","me crit")}
- else if(k==="igni"){var d=Math.round(aStat("int")*2);D.hp-=d;D.pBurn=2;dLog("ИГНИ! Сталь раскаляется: "+d+" урона, боец загорелся","me crit");
-  if(D.hp<=0)return dWin()}
- else{sSkill("stun");D.signBroken=1;dLog("ААРД! Стойка соперника сбита: твой следующий удар мечом усилен ×1.5","me crit")}
- D.signCd=SIGN_INFO[k].cd+1;
+ if(k==="igni"){var m=Math.round(4+aStat("int")*1.5);
+  if(D.eShield){D.eShield=false;sShieldHit();dLog("Барьер Ветрувия погасил твой Игни","foe crit")}
+  else{var d=m;if(D.thunder>0){d=Math.round(d*1.5);D.thunder--;dLog("Гром усиливает знак ×1.5 (осталось: "+D.thunder+")","me crit")}
+   D.hp-=d;D.eBurn=2;dLog("ИГНИ! Сталь раскаляется: "+d+" урона, боец загорелся","me crit");
+   if(D.hp<=0)return dWin()}}
+ else{var a=Math.round(3+aStat("int")*1.2);
+  if(D.eShield){D.eShield=false;sShieldHit();dLog("Барьер Ветрувия погасил твой Аард","foe crit")}
+  else{if(D.thunder>0){a=Math.round(a*1.5);D.thunder--;dLog("Гром усиливает знак ×1.5 (осталось: "+D.thunder+")","me crit")}
+   D.hp-=a;dLog("ААРД! Волна силы швыряет бойца: "+a+" урона","me crit");if(D.hp<=0)return dWin()}}
+ D.signCds[k]=SIGN_INFO[k].cd+1;
  dScheduleEnemy();
 }
 function dUseSkill(){
  if(!D||D.over||D.phase!=="pick"||D.skillCd>0||D.pending||!HEROES[S.hero].skill)return;
  dTimerStop();
  var h=HEROES[S.hero],f=D.f,m=Math.round(aStat("int")*(isMage()?5:2.5));
- if(D.thunder>0){m=Math.round(m*1.5);D.thunder--;dLog("Гром усиливает "+h.skill.name+" ×1.5 (осталось: "+D.thunder+")","me crit")}
  sSkill(h.skill.kind);
- if(h.skill.kind==="stun"){var d1=Math.round(5+aStat("int"));D.hp-=d1;dLog("ААРД! Волна силы бросает бойца на землю ("+d1+" урона, оглушение)","me crit");
-  if(D.hp<=0)return dWin();f.stunned=true}
- else if(h.skill.kind==="shield"){D.shield=true;dLog("КВЕН! Щит готов принять удар","me crit")}
- else if(h.skill.kind==="burn"){var d2=m;D.hp-=d2;D.pBurn=2;dLog("ПИРОКИНЕЗ! Боец охвачен пламенем ("+d2+" урона, горит 2 хода)","me crit");
-  if(D.hp<=0)return dWin()}
- else{var d3=m*1.5;D.hp-=Math.round(d3);dLog("МОЛНИЯ! Пронзает насквозь — блок не спасает ("+Math.round(d3)+" урона)","me crit");
-  if(D.hp<=0)return dWin()}
+ if(h.skill.kind==="burn"){
+  if(D.eShield){D.eShield=false;sShieldHit();dLog("Барьер Ветрувия погасил твой Пирокинез","foe crit")}
+  else{var d2=m;if(D.thunder>0){d2=Math.round(d2*1.5);D.thunder--;dLog("Гром усиливает "+h.skill.name+" ×1.5 (осталось: "+D.thunder+")","me crit")}
+   D.hp-=d2;D.eBurn=2;dLog("ПИРОКИНЕЗ! Боец охвачен пламенем ("+d2+" урона, горит 2 хода)","me crit");
+   if(D.hp<=0)return dWin()}}
+ else{
+  if(D.eShield){D.eShield=false;sShieldHit();dLog("Барьер Ветрувия погасил твою Молнию","foe crit")}
+  else{var d3=m*1.5;if(D.thunder>0){d3=Math.round(d3*1.5);D.thunder--;dLog("Гром усиливает "+h.skill.name+" ×1.5 (осталось: "+D.thunder+")","me crit")}
+   d3=Math.round(d3);D.hp-=d3;dLog("МОЛНИЯ! Пронзает насквозь — блок не спасает ("+d3+" урона)","me crit");
+   if(D.hp<=0)return dWin()}}
  D.skillCd=h.skill.cd+1;
  if(f.stunned){f.stunned=false;dLog(f.name+" оглушён и пропускает удар","foe");dEnd();return}
  dScheduleEnemy();
@@ -1798,9 +1878,9 @@ function dPotion(k){
  else if(k==="thunder"){D.thunder=3;dLog("ГРОМ! Следующие 3 удара сильнее в полтора раза","me crit")}
  else if(k==="moon"){D.moon=3;dLog("ПОЛНАЯ ЛУНА! 3 хода боец бьёт вполсилы","me crit")}
  else if(k==="blood"){D.blood=3;dLog("ЧЁРНАЯ КРОВЬ! 3 хода боец платит за удары своей болью","me crit")}
- else if(k==="honey"){D.pBurn=0;if(D.heroBroken>0)D.heroBroken=0;if(D.timeLeft<25)D.timeLeft=60;
+ else if(k==="honey"){D.pBurn=0;if(D.heroBroken>0)D.heroBroken=0;if(D.timeLeft<60)D.timeLeft=60;
   dLog("БЕЛЫЙ МЁД! Пламя и сбитый замах сняты, время на ход восстановлено","me heal")}
- else if(k==="owl"){D.skillCd=0;D.signCd=0;D.heroBroken=0;dLog("РЫЖИЙ ФИЛИИН! Умение и знаки снова готовы","me crit")}
+ else if(k==="owl"){D.skillCd=0;D.signCds={igni:0,aard:0};D.heroBroken=0;dLog("РЫЖИЙ ФИЛИИН! Умение, Игни и Аард снова готовы — Квен в кольце ставится раз за бой","me crit")}
  save();renderDuelBattle();
 }
 function dPotBtns(){var any=false,btns=POTORD.filter(function(k){return (S.pots[k]||0)>0}).map(function(k){var p=POTIONS[k],n=(S.pots[k]||0);any=true;
@@ -1810,8 +1890,9 @@ function dSignUI(){
  if(isMage())return "";
  var html='<div class="zlabel" style="margin-top:8px">'+SIGN_SVG.quen+' Знаки</div><div class="zones">';
  ["quen","igni","aard"].forEach(function(k){
-  var si=SIGN_INFO[k],cd=D.signCd>0;
-  html+='<button class="zbtn sgn'+(cd?" cd":"")+'" onclick="dSign(\''+k+'\')" '+(cd?"disabled":"")+'>'+SIGN_SVG[k]+'<span class="sgname">'+si.name+'</span>'+(cd?'<span class="sgcd">⏳ ещё '+D.signCd+(D.signCd===1?' ход':' хода')+'</span>':"")+'</button>';
+  var si=SIGN_INFO[k],c=(D.signCds&&D.signCds[k])||0,cd=c>0,ex=(k==="quen"&&D.quenUsed);
+  var lbl=ex?'<span class="sgcd">✕ исчерпан</span>':(cd?'<span class="sgcd">⏳ ещё '+c+(c===1?' ход':' хода')+'</span>':"");
+  html+='<button class="zbtn sgn sg-'+k+((cd||ex)?" cd":"")+'" onclick="dSign(\''+k+'\')" '+((cd||ex)?"disabled":"")+'>'+SIGN_SVG[k]+'<span class="sgname">'+si.name+'</span>'+lbl+'</button>';
  });
  return html+'</div>';
 }
@@ -1822,20 +1903,20 @@ function dWin(){
  if(D.bet>0){S.krona+=D.bet*2;S.duelLast={b:D.bet,w:true};dLog("Кон выигран: +"+(D.bet*2)+" крон (ставка х2)","heal");}
  dLog("Победа в дуэли: +"+xp+" опыта ✨","heal");
  addExp(xp);S.hp=Math.min(maxHp(),S.hp+Math.round(maxHp()*0.15));
- save();renderDuelBattle();
+ S.fate=null;save();renderDuelBattle();
 }
 function dLose(){
  dTimerStop();D.over=true;D.phase="done";D.won=false;sLose();
  S.hp=Math.max(1,Math.round(maxHp()*0.5));
- if(D.bet>0){S.krona=Math.max(0,S.krona-D.bet);S.duelLast={b:D.bet,w:false};dLog("Кон проигран: −"+D.bet+" крон ушли сопернику","bad");}
+ if(D.bet>0){S.duelLast={b:D.bet,w:false};dLog("Кон проигран — уходит сопернику","bad");}
  dLog("Ты падаешь на песок Кольца... но ведьмак не умирает так просто","bad");
- save();renderDuelBattle();
+ S.fate=null;save();renderDuelBattle();
 }
 function dFinish(){
  dTimerStop();
  if(D){D.think=false;D.pending=false;D.thinkN=(D.thinkN||0)+1}
- if(D&&!D.over&&D.bet>0){S.krona=Math.max(0,S.krona-D.bet);S.duelLast={b:D.bet,w:false};S.duelNote="Ты отступил с кона — ставка ушла сопернику: −"+D.bet+" крон";}
- D=null;S.rt=Date.now();
+ if(D&&!D.over&&D.bet>0){S.duelLast={b:D.bet,w:false};S.duelNote="Ты отступил с кона — ставка ушла сопернику";}
+ S.fate=null;D=null;S.rt=Date.now();save();
  $("screen-battle").style.display="none";$("screen-main").style.display="";tab="duel";render();window.scrollTo(0,0);
 }
 function renderDuelBattle(fin){
@@ -1859,8 +1940,8 @@ function renderDuelBattle(fin){
  '<span class="chip">'+potTotal()+' зель.'+((D.skillCd>0&&h.skill)?" · "+h.skill.name+" "+D.skillCd:"")+'</span>'+
  (D.thunder>0?'<span class="chip fire">Гром ×1.5: '+D.thunder+'</span>':"")+
  (D.moon>0?'<span class="chip">Луна: '+D.moon+'</span>':"")+
- (D.blood>0?'<span class="chip fire">Кровь: '+D.blood+'</span>':"")+(D.signCd>0?'<span class="chip">Знак: '+D.signCd+'</span>':"")+
- (D.signBroken>0?'<span class="chip fire">Аард ×1.5: '+D.signBroken+'</span>':"")+(D.heroBroken>0?'<span class="chip fire">Замах сбит: '+D.heroBroken+'</span>':"")+
+ (D.blood>0?'<span class="chip fire">Кровь: '+D.blood+'</span>':"")+(D.signCds?signCdChips(D.signCds):"")+
+ (D.heroBroken>0?'<span class="chip fire">Замах сбит: '+D.heroBroken+'</span>':"")+
  (D.shield?'<span class="chip">Квен активен</span>':"")+(D.pBurn>0?'<span class="chip fire">Горишь: '+D.pBurn+'</span>':"")+'</div><img class="pix photo" src="'+heroImg(S.hero)+'"></div>'+
  '</div></div>';
  html+='<div class="lgnd">твои действия — <span class="lg-me">голубые</span> · противник — <span class="lg-foe">красные</span> · криты и знаки — <span class="lg-crit">золотые</span></div>';
@@ -1929,30 +2010,23 @@ function renderSelect(){
  if(!_t0&&S&&S.eredinDone){S.title=heroTitle();try{localStorage.setItem("witcherArenaTitle",S.title)}catch(e){}_t0=S.title}
 if(_t0)html+='<div class="card hint" style="grid-column:1/-1"><span class="mut">Твой последний титул: </span><b>'+_t0+'</b></div>';
  Object.keys(HEROES).forEach(function(id){var h=HEROES[id];
- var bhp=40+h.base.end*10, batk=h.base.str*2+(h.skill?h.base.int*2:0)+1, bdod=Math.min(90,10+Math.round(h.base.agi*1.75)), bcrit=Math.min(90,5+h.base.int+Math.round(h.base.agi*1.5));
+ var eg=h.edge||{};var bhp=40+h.base.end*10+(eg.hp||0), batk=h.base.str*2+(h.skill?h.base.int*2:0)+1+(eg.atk||0), bdod=h.skill?2:Math.min(90,10+Math.round(h.base.agi*1.75)+(eg.dodge||0)), bcrit=Math.min(90,5+h.base.int+Math.round(h.base.agi*1.5)+(eg.crit||0));
  html+='<div class="card hcard'+(selHero===id?" sel":"")+'" data-id="'+id+'" onclick="pickHero(\''+id+'\')"><div class="row">'+
   '<img class="pix photo" src="'+HERO_PHOTO[id]+'" style="width:84px"><div class="grow">'+
   '<big>'+h.name+'</big><div class="mut">'+h.title+'</div>'+
   '<div class="rolechip">'+h.role+'</div>'+
   '<div class="mut" style="margin-top:4px">'+h.desc+'</div>'+
-  '<button class="hmore" onclick="toggleLore(\''+id+'\');event.stopPropagation()">Подробнее ▾</button>'+
-  '<div class="hlorefull">'+h.lore+'</div>'+
+  
+  
   '<div class="tier hstats" style="margin-top:6px">Здоровье '+bhp+' · Удар '+batk+' · Уклонение '+bdod+'% · Крит '+bcrit+'%</div>'+
   (h.skill?'<div class="tier" style="margin-top:3px">'+signIcon(h.skill.kind)+' Умение: '+h.skill.name+' — откат '+h.skill.cd+' х.</div>'
           :'')+
-  (id!=="triss"&&id!=="yennefer"?'<div class="tier" style="margin-top:3px">'+SIGN_SVG.quen+' Квен '+SIGN_INFO.quen.cd+' х. · '+SIGN_SVG.igni+' Игни '+SIGN_INFO.igni.cd+' х. · '+SIGN_SVG.aard+' Аард '+SIGN_INFO.aard.cd+' х.</div>':'')+
+  (id!=="triss"&&id!=="yennefer"?'<div class="tier" style="margin-top:3px">'+SIGN_SVG.igni+' Игни '+SIGN_INFO.igni.cd+' х. · '+SIGN_SVG.aard+' Аард '+SIGN_INFO.aard.cd+' х.</div>':'')+
  '</div></div></div>';
 });
  $("heroGrid").innerHTML=html;
 }
 function pickHero(id){selHero=id;renderSelect();$("btnStart").disabled=false}
-function toggleLore(id){
- var el=document.querySelector('#heroGrid .hcard[data-id="'+id+'"]');
- if(!el)return;
- el.classList.toggle('open');
- var b=el.querySelector('.hmore');
- if(b)b.textContent=el.classList.contains('open')?'Свернуть ▴':'Подробнее ▾';
-}
 function newGame(){
  S={hero:selHero,lvl:1,exp:0,krona:60,pots:{swallow:1},wins:0,kills:0,wave:1,pts:0,
   str:HEROES[selHero].base.str,agi:HEROES[selHero].base.agi,int:HEROES[selHero].base.int,end:HEROES[selHero].base.end,
@@ -1986,10 +2060,11 @@ function showTitle(){$("screen-title").classList.add("show");$("screen-select").
   if(el>0)S.hp=Math.min(maxHp(),S.hp+el);
  }
  S.rt=Date.now();
-  $("screen-select").style.display="none";$("screen-main").style.display="";render()}
+  window._HAS_SAVE=true;showTitle()}
  else showTitle();
+ if(window._HAS_SAVE)$("btnEnter").textContent="ПРОДОЛЖИТЬ ИГРУ";
  $("btnStart").onclick=newGame;
-  $("btnEnter").onclick=function(){$("screen-title").classList.remove("show");$("screen-select").style.display="";renderSelect();};
+  $("btnEnter").onclick=function(){$("screen-title").classList.remove("show");if(window._HAS_SAVE){$("screen-main").style.display="";render()}else{$("screen-select").style.display="";renderSelect()}};
  
  window.G={get S(){return S},set S(v){S=v},get B(){return B},newGame:newGame,startBattle:startBattle,pAttack:pAttack,useSkill:useSkill,buyArmor:buyArmor,wearArmor:wearArmor,removeArmor:removeArmor,upgradeArmor:upgradeArmor,buyOil:buyOil,wearOil:wearOil,washOil:washOil,upgradeOil:upgradeOil,resetProgress:resetProgress,KEY:KEY,render:render,makeEnemy:makeEnemy,finishBattle:finishBattle};
 })();
