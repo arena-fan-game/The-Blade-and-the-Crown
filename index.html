@@ -1281,13 +1281,21 @@ function removeArmor(){S.armor=null;save();render()}
 function upgradeArmor(id){var t=S.owned[id];if(t==null||t>=TIERS.length-1||isMage()==!!ARMORS[id])return;var cost=Math.round(gearObj(id).price*(t+1)*0.8);if(S.krona<cost)return;S.krona-=cost;S.owned[id]=t+1;if(S.armor&&S.armor.school===id)S.armor.tier=t+1;save();render()}
 
 /* ============ БОЙ ============ */
-function waveMult(w){return 1+Math.floor((w-1)/5)*0.55}
+function waveMult(w){
+ var step=Math.floor((w-1)/5);
+ if(step<=3)return 1+step*0.55;            // волны 1-20: как было
+ return 1+3*0.55+(step-3)*0.40;            // с 21-й шаг ХП мягче: +0.40 вместо +0.55
+}
+function bossHpMult(w){                     // боссы 30+ тянутся под ту же кривую
+ return waveMult(w)/(1+Math.floor((w-1)/5)*0.55)
+}
 function dmgMult(w){return 1+Math.floor((w-1)/5)*0.35}
 function rewMult(w){return 1+Math.floor((w-1)/5)*0.4}
 function poolFor(w){return POOLS[Math.floor((w-1)/10)]}
 function pickWave(w){
  if(w%10===0){var b=BOSSES[w/10-1];
-  return{id:b.id,name:b.name,boss:true,hp:b.hp,maxHp:b.hp,dmg:b.dmg,
+  var bm=bossHpMult(w);
+  return{id:b.id,name:b.name,boss:true,hp:Math.round(b.hp*bm),maxHp:Math.round(b.hp*bm),dmg:b.dmg,
    k:b.k,xp:Math.round(b.k*5.6)};}
  var pool=poolFor(w),key=pool[((w-1)%10)%pool.length],e=ENEMIES[key],m=waveMult(w),dm=dmgMult(w),rm=rewMult(w);
  return{id:key,name:e.name,boss:false,hp:Math.round(e.hp*m),maxHp:Math.round(e.hp*m),dmg:Math.round(e.dmg*dm),
